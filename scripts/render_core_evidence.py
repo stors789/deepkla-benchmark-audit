@@ -225,6 +225,30 @@ def draw_figure1(
     plt.close(fig)
 
 
+def _draw_inline_text(
+    ax: plt.Axes,
+    x: float,
+    y: float,
+    spans: list[tuple[str, dict[str, object]]],
+    *,
+    va: str = "bottom",
+    gap: float = 1.25,
+) -> None:
+    """Render mixed regular/italic/bold Arial spans with exact renderer-measured kerning."""
+    fig = ax.figure
+    ax_w_px = ax.get_window_extent(renderer=fig.canvas.get_renderer()).width
+    renderer = fig.canvas.get_renderer()
+    cursor_x = x
+    for i, (text, kwargs) in enumerate(spans):
+        if i > 0:
+            cursor_x += gap
+        artist = ax.text(cursor_x, y, text, va=va, ha="left", **kwargs)
+        w_px, _, _ = renderer.get_text_width_height_descent(
+            text, artist.get_fontproperties(), ismath=False
+        )
+        cursor_x += 100.0 * w_px / ax_w_px
+
+
 def draw_graphical_toc(
     out: Path,
     exact_n: int,
@@ -236,157 +260,145 @@ def draw_graphical_toc(
     train_pos_total: int,
     rice_pos_matches: int,
     residual_overlap_n: int,
-    table: list[dict[str, object]],
-    panel_names: tuple[str, str, str],
 ) -> None:
-    """Render compact 50 x 60 mm iMeta graphical TOC combining schematic overlap and AUROC shift."""
+    """Render enlarged 50 x 60 mm iMeta graphical TOC (provenance strip + 51-aa overlap schematic)."""
     fig = plt.figure(figsize=(50 * MM_TO_IN, 60 * MM_TO_IN), facecolor="white")
 
-    # Top canvas: species provenance strip + same-protein 51-aa sliding-window schematic.
-    ax_s = fig.add_axes([0.055, 0.395, 0.89, 0.565])
+    ax_s = fig.add_axes([0.04, 0.035, 0.92, 0.93])
     ax_s.set_xlim(0, 100)
     ax_s.set_ylim(0, 100)
     ax_s.axis("off")
 
-    # Zone 1: Training-positive provenance (0/172 O. sativa vs 172/172 B. cinerea).
-    ax_s.text(0, 97.5, f"Training positives ({train_pos_total} unique)", fontsize=5.8, fontweight="bold", va="top")
-    bar_x0, bar_w, bar_h = 39.0, 41.0, 6.4
-    # Claimed O. sativa (0/172)
-    ax_s.text(0, 86.2, "Claimed:", fontsize=5.1, color=MUTED, va="center")
-    ax_s.text(17.5, 86.2, "O. sativa", fontsize=5.1, style="italic", color=MUTED, va="center")
+    # Zone 1: Released training-positive provenance strip (0/172 O. sativa vs 172/172 B. cinerea).
+    ax_s.text(
+        0, 98.0, f"Released training positives ({train_pos_total} unique)",
+        fontsize=6.5, fontweight="bold", color=INK, va="top", ha="left",
+    )
+
+    # Claimed source: O. sativa (0/172)
+    _draw_inline_text(
+        ax_s, 0, 86.8,
+        [
+            ("Claimed source:", {"fontsize": 6.3, "color": MUTED}),
+            ("O. sativa", {"fontsize": 6.3, "style": "italic", "color": MUTED}),
+        ],
+        va="bottom",
+    )
+    ax_s.text(100, 86.8, f"{rice_pos_matches}/{train_pos_total}", fontsize=6.3, color=MUTED, va="bottom", ha="right")
     ax_s.add_patch(mpatches.Rectangle(
-        (bar_x0, 86.2 - bar_h / 2), bar_w, bar_h,
-        facecolor="#f4f6f8", edgecolor=RULE, linewidth=0.55, linestyle="--",
+        (0, 79.8), 100, 5.4,
+        facecolor="#f4f6f8", edgecolor=RULE, linewidth=0.75, linestyle="--",
     ))
-    ax_s.text(bar_x0 + bar_w + 2.2, 86.2, f"{rice_pos_matches}/{train_pos_total}", fontsize=5.1, color=MUTED, va="center")
-    # Verified B. cinerea (172/172)
-    ax_s.text(0, 76.8, "Matched:", fontsize=5.1, color=INK, va="center")
-    ax_s.text(18.0, 76.8, "B. cinerea", fontsize=5.1, style="italic", color=INK, va="center")
+
+    # Matched to B. cinerea (172/172)
+    _draw_inline_text(
+        ax_s, 0, 72.4,
+        [
+            ("Matched to", {"fontsize": 6.3, "color": INK}),
+            ("B. cinerea", {"fontsize": 6.3, "style": "italic", "color": INK}),
+        ],
+        va="bottom",
+    )
+    ax_s.text(
+        100, 72.4, f"{train_pos_fungal}/{train_pos_total}",
+        fontsize=6.3, fontweight="bold", color=TEAL, va="bottom", ha="right",
+    )
     ax_s.add_patch(mpatches.Rectangle(
-        (bar_x0, 76.8 - bar_h / 2), bar_w, bar_h,
+        (0, 65.4), 100, 5.4,
         facecolor=TEAL, edgecolor="none",
     ))
-    ax_s.text(bar_x0 + bar_w + 2.2, 76.8, f"{train_pos_fungal}/{train_pos_total}", fontsize=5.1, fontweight="bold", color=TEAL, va="center")
 
-    ax_s.plot([0, 100], [69.0, 69.0], color=HAIRLINE, linewidth=0.55)
+    ax_s.plot([0, 100], [59.8, 59.8], color=HAIRLINE, linewidth=0.75)
 
     # Zone 2: Same-protein 51-aa sliding-window geometry on B. cinerea UP000001798.
-    ax_s.text(0, 63.8, "Same", fontsize=5.6, fontweight="bold", va="center")
-    ax_s.text(12.6, 63.8, "B. cinerea", fontsize=5.6, fontweight="bold", style="italic", va="center")
-    ax_s.text(35.0, 63.8, "protein (51-aa windows)", fontsize=5.6, fontweight="bold", va="center")
+    _draw_inline_text(
+        ax_s, 0, 55.6,
+        [
+            ("Same", {"fontsize": 6.45, "fontweight": "bold", "color": INK}),
+            ("B. cinerea", {"fontsize": 6.45, "fontweight": "bold", "style": "italic", "color": INK}),
+            ("protein (51-aa windows)", {"fontsize": 6.45, "fontweight": "bold", "color": INK}),
+        ],
+        va="top",
+        gap=1.4,
+    )
 
-    # Shaded alignment & overlap vertical bands spanning cleanly between train and test bars.
-    ax_s.add_patch(mpatches.Rectangle((13, 25.8), 29, 25.6, facecolor=TEAL_LIGHT, edgecolor="none", alpha=0.55, zorder=0))
+    # Vertical alignment band (exact match) and hatched overlap band (shifted residual window).
     ax_s.add_patch(mpatches.Rectangle(
-        (62, 25.8), 17, 25.6, facecolor=OVERLAP_FILL, edgecolor="#c48a69",
-        linewidth=0.25, hatch="////", alpha=0.45, zorder=0,
+        (17, 26.8), 27, 17.8, facecolor=TEAL_LIGHT, edgecolor="none", alpha=0.58, zorder=0,
     ))
-    ax_s.plot([13, 13], [25.8, 51.4], color=TEAL, linewidth=0.45, linestyle=":", zorder=1)
-    ax_s.plot([42, 42], [25.8, 51.4], color=TEAL, linewidth=0.45, linestyle=":", zorder=1)
+    ax_s.add_patch(mpatches.Rectangle(
+        (61, 26.8), 17, 17.8, facecolor=OVERLAP_FILL, edgecolor="#c48a69",
+        linewidth=0.35, hatch="////", alpha=0.50, zorder=0,
+    ))
+    ax_s.plot([17, 17], [26.8, 44.6], color=TEAL, linewidth=0.55, linestyle=":", zorder=1)
+    ax_s.plot([44, 44], [26.8, 44.6], color=TEAL, linewidth=0.55, linestyle=":", zorder=1)
 
-    # Training windows above backbone (left shows subtle x10 repeat stack with label centered above).
-    ax_s.text(0, 48.8, "Train", fontsize=4.8, color=TEAL, fontweight="bold", va="center", ha="left")
-    for dx, dy, alpha in ((1.5, 2.0, 0.28), (0.75, 1.0, 0.52)):
-        ax_s.add_patch(mpatches.Rectangle((13 + dx, 46.2 + dy), 29, 5.2, facecolor=TEAL, edgecolor="none", alpha=alpha, zorder=2))
-    ax_s.add_patch(mpatches.Rectangle((13, 46.2), 29, 5.2, facecolor=TEAL, edgecolor="white", linewidth=0.35, zorder=3))
-    ax_s.scatter(27.5, 48.8, s=5.5, color="white", zorder=4)
-    ax_s.text(28.2, 54.4, "×10 copies", fontsize=4.6, color=TEAL, fontweight="bold", ha="center", va="bottom")
+    # Training windows above backbone (left shows x10 copy stack).
+    ax_s.text(0, 42.5, "Train", fontsize=6.0, color=TEAL, fontweight="bold", va="center", ha="left")
+    for dx, dy, alpha in ((1.8, 1.5, 0.28), (0.9, 0.75, 0.52)):
+        ax_s.add_patch(mpatches.Rectangle(
+            (17 + dx, 40.4 + dy), 27, 4.2, facecolor=TEAL, edgecolor="none", alpha=alpha, zorder=2,
+        ))
+    ax_s.add_patch(mpatches.Rectangle(
+        (17, 40.4), 27, 4.2, facecolor=TEAL, edgecolor="white", linewidth=0.45, zorder=3,
+    ))
+    ax_s.scatter(30.5, 42.5, s=8.0, color="white", zorder=4)
+    ax_s.text(31.4, 47.0, "×10 copies", fontsize=6.0, color=TEAL, fontweight="bold", ha="center", va="bottom")
 
-    ax_s.add_patch(mpatches.Rectangle((50, 46.2), 29, 5.2, facecolor=TEAL, edgecolor="white", linewidth=0.35, zorder=3))
-    ax_s.scatter(64.5, 48.8, s=5.5, color="white", zorder=4)
+    ax_s.add_patch(mpatches.Rectangle(
+        (51, 40.4), 27, 4.2, facecolor=TEAL, edgecolor="white", linewidth=0.45, zorder=3,
+    ))
+    ax_s.scatter(64.5, 42.5, s=8.0, color="white", zorder=4)
 
-    # Protein backbone bar (N to C) with lysine (K) site pins.
-    ax_s.add_patch(mpatches.Rectangle((6, 36.6), 88, 4.0, facecolor="#cbd5e1", edgecolor="#94a3b8", linewidth=0.45, zorder=2))
-    ax_s.text(2.8, 38.6, "N", fontsize=4.6, color=MUTED, ha="center", va="center", fontweight="bold")
-    ax_s.text(97.2, 38.6, "C", fontsize=4.6, color=MUTED, ha="center", va="center", fontweight="bold")
-    for kx, col in ((27.5, TEAL), (64.5, TEAL), (76.5, SIENNA)):
-        ax_s.plot([kx, kx], [35.6, 41.6], color=col, linewidth=0.85, zorder=4)
-    for kx, col in ((27.5, TEAL), (64.5, TEAL), (76.5, SIENNA)):
+    # Protein backbone bar (N to C) with central lysine (K) pins.
+    ax_s.add_patch(mpatches.Rectangle(
+        (7.5, 34.1), 85.0, 3.2, facecolor="#cbd5e1", edgecolor="#94a3b8", linewidth=0.55, zorder=2,
+    ))
+    ax_s.text(2.8, 35.7, "N", fontsize=6.0, color=MUTED, ha="center", va="center", fontweight="bold")
+    ax_s.text(97.2, 35.7, "C", fontsize=6.0, color=MUTED, ha="center", va="center", fontweight="bold")
+    for kx, col in ((30.5, TEAL), (64.5, TEAL), (74.5, SIENNA)):
+        ax_s.plot([kx, kx], [33.0, 38.4], color=col, linewidth=0.95, zorder=4)
         ax_s.text(
-            kx, 38.6, "K", fontsize=4.2, color="white", ha="center", va="center", fontweight="bold",
-            bbox=dict(boxstyle="square,pad=0.08", facecolor=col, edgecolor="none"), zorder=5,
+            kx, 35.7, "K", fontsize=6.0, color="white", ha="center", va="center", fontweight="bold",
+            bbox=dict(boxstyle="square,pad=0.06", facecolor=col, edgecolor="none"), zorder=5,
         )
 
     # Test windows below backbone: exact match (left) and shifted overlapping residual (right).
-    ax_s.text(0, 28.4, "Test", fontsize=4.8, color=INK, fontweight="bold", va="center", ha="left")
-    ax_s.add_patch(mpatches.Rectangle((13, 25.8), 29, 5.2, facecolor=TEAL, edgecolor="white", linewidth=0.35, zorder=3))
-    ax_s.scatter(27.5, 28.4, s=5.5, color="white", zorder=4)
-    ax_s.text(27.5, 22.4, f"Exact ({exact_n}/{total_n})", fontsize=4.9, color=TEAL, fontweight="bold", ha="center", va="top")
-    ax_s.text(27.5, 16.2, f"{exact_pos}/{total_pos} pos.", fontsize=4.6, color=MUTED, ha="center", va="top")
+    ax_s.text(0, 28.9, "Test", fontsize=6.0, color=INK, fontweight="bold", va="center", ha="left")
+    ax_s.add_patch(mpatches.Rectangle(
+        (17, 26.8), 27, 4.2, facecolor=TEAL, edgecolor="white", linewidth=0.45, zorder=3,
+    ))
+    ax_s.scatter(30.5, 28.9, s=8.0, color="white", zorder=4)
+    ax_s.text(
+        26.5, 23.2, f"Exact {exact_n}/{total_n}",
+        fontsize=6.3, color=TEAL, fontweight="bold", ha="center", va="top",
+    )
+    ax_s.text(
+        26.5, 17.6, f"({exact_pos}/{total_pos} pos.)",
+        fontsize=6.0, color=MUTED, ha="center", va="top",
+    )
 
-    ax_s.add_patch(mpatches.Rectangle((62, 25.8), 29, 5.2, facecolor=SIENNA, edgecolor="white", linewidth=0.35, zorder=3))
-    ax_s.scatter(76.5, 28.4, s=5.5, color="white", zorder=4)
-    ax_s.text(76.5, 22.4, f"Residual ({residual_n}/{total_n})", fontsize=4.9, color=SIENNA_DARK, fontweight="bold", ha="center", va="top")
-    ax_s.text(76.5, 16.2, f"{residual_overlap_n}/{residual_n} overlap", fontsize=4.6, color=MUTED, ha="center", va="top")
+    ax_s.add_patch(mpatches.Rectangle(
+        (61, 26.8), 27, 4.2, facecolor=SIENNA, edgecolor="white", linewidth=0.45, zorder=3,
+    ))
+    ax_s.scatter(74.5, 28.9, s=8.0, color="white", zorder=4)
+    ax_s.text(
+        74.0, 23.2, f"Residual {residual_n}/{total_n}",
+        fontsize=6.3, color=SIENNA_DARK, fontweight="bold", ha="center", va="top",
+    )
+    ax_s.text(
+        74.0, 17.6, f"({residual_overlap_n}/{residual_n} interval overlap)",
+        fontsize=6.0, color=MUTED, ha="center", va="top",
+    )
 
-    # Proportional composition strip for the 354 test rows.
+    # Proportional composition strip for the 354 released test rows.
     ex_w = 100.0 * exact_n / total_n
     res_w = 100.0 * residual_n / total_n
-    ax_s.add_patch(mpatches.Rectangle((0, 3.0), ex_w, 5.6, facecolor=TEAL, edgecolor="white", linewidth=0.45))
-    ax_s.add_patch(mpatches.Rectangle((ex_w, 3.0), res_w, 5.6, facecolor=SIENNA, edgecolor="white", linewidth=0.45))
-    ax_s.text(ex_w / 2, 5.8, f"{exact_n}", fontsize=4.8, color="white", fontweight="bold", ha="center", va="center")
-    ax_s.text(ex_w + res_w / 2, 5.8, f"{residual_n}", fontsize=4.8, color="white", fontweight="bold", ha="center", va="center")
-
-    # Divider line between schematic and quantitative AUROC panel.
-    fig.add_artist(plt.Line2D([0.055, 0.945], [0.376, 0.376], color=HAIRLINE, linewidth=0.6))
-
-    # Zone 3: Compact paired AUROC dumbbell (Exact vs Residual).
-    ax_q = fig.add_axes([0.305, 0.095, 0.635, 0.218])
-    toc_methods = (
-        ("DeepKla web-server weights", "Web server"),
-        ("Training-label lookup", "Lookup"),
-        ("DeepKla GitHub weights", "GitHub"),
-    )
-    ax_q.axvline(0.5, color=RULE, linestyle=":", linewidth=0.65, zorder=0)
-    for row_y in (0, 1, 2):
-        ax_q.axhline(row_y, color="#f1f5f9", linewidth=0.45, zorder=0)
-
-    for i, (key, short_label) in enumerate(toc_methods):
-        exact_auc, res_auc = (
-            float(r["auroc"]) for r in table if r["method"] == key and r["subset"] != panel_names[0]
-        )
-        y = float(len(toc_methods) - i - 1)
-        near_tied = abs(exact_auc - res_auc) < 0.025
-        y_ex = y + (0.14 if near_tied else 0.0)
-        y_re = y - (0.14 if near_tied else 0.0)
-        ax_q.plot([res_auc, exact_auc], [y_re, y_ex], color="#7b8794", linewidth=0.85, zorder=2)
-        ax_q.scatter(
-            exact_auc, y_ex, color=TEAL, edgecolor="white", linewidth=0.3,
-            marker="o", s=16, zorder=3, label="Exact" if i == 0 else None,
-        )
-        ax_q.scatter(
-            res_auc, y_re, color=SIENNA, edgecolor="white", linewidth=0.3,
-            marker="s", s=14, zorder=3, label="Residual" if i == 0 else None,
-        )
-        if near_tied:
-            ax_q.text(exact_auc + 0.025, y_ex + 0.02, f"{exact_auc:.3f}", fontsize=4.6, color=TEAL, va="center", ha="left")
-            ax_q.text(res_auc - 0.025, y_re - 0.02, f"{res_auc:.3f}", fontsize=4.6, color=SIENNA_DARK, va="center", ha="right")
-        else:
-            ax_q.text(exact_auc + 0.025, y_ex, f"{exact_auc:.3f}", fontsize=4.6, color=TEAL, va="center", ha="left")
-            ax_q.text(res_auc - 0.025, y_re, f"{res_auc:.3f}", fontsize=4.6, color=SIENNA_DARK, va="center", ha="right")
-
-    ax_q.set_yticks([2, 1, 0])
-    ax_q.set_yticklabels([lbl for _, lbl in toc_methods], fontsize=5.2)
-    ax_q.set_xlim(0.35, 1.155)
-    ax_q.set_ylim(-0.55, 2.55)
-    ax_q.set_xticks([0.5, 0.75, 1.0])
-    ax_q.set_xticklabels(["0.50", "0.75", "1.00"], fontsize=5.0)
-    ax_q.tick_params(axis="x", length=2.0, width=0.5, pad=1.8)
-    ax_q.tick_params(axis="y", pad=2.5)
-    ax_q.set_xlabel("Test AUROC", fontsize=5.4, labelpad=1.8)
-    ax_q.spines[["top", "right"]].set_visible(False)
-    ax_q.spines["left"].set_linewidth(0.55)
-    ax_q.spines["bottom"].set_linewidth(0.55)
-    ax_q.legend(
-        loc="lower left",
-        bbox_to_anchor=(-0.03, 1.01),
-        ncol=2,
-        frameon=False,
-        fontsize=4.9,
-        handletextpad=0.2,
-        columnspacing=0.8,
-        markerscale=0.85,
-    )
+    ax_s.add_patch(mpatches.Rectangle((0, 6.2), ex_w, 5.6, facecolor=TEAL, edgecolor="white", linewidth=0.55))
+    ax_s.add_patch(mpatches.Rectangle((ex_w, 6.2), res_w, 5.6, facecolor=SIENNA, edgecolor="white", linewidth=0.55))
+    ax_s.text(ex_w / 2, 9.0, f"{exact_n}", fontsize=6.4, color="white", fontweight="bold", ha="center", va="center")
+    ax_s.text(ex_w + res_w / 2, 9.0, f"{residual_n}", fontsize=6.4, color="white", fontweight="bold", ha="center", va="center")
+    ax_s.text(50, 1.4, f"Released test panel ({total_n} rows)", fontsize=6.0, color=MUTED, ha="center", va="bottom")
 
     fig.savefig(
         out / "imeta_graphical_toc.png",
@@ -447,7 +459,11 @@ def main() -> None:
     ) as handle:
         scores = list(csv.DictReader(handle))
     assert len(scores) == len(test)
-    assert [(r["sequence"], int(r["true_label"])) for r in scores] == test
+    assert [(int(r["row_idx"]), int(r["true_label"])) for r in scores] == [
+        (idx, label) for idx, (_, label) in enumerate(test)
+    ]
+    if scores and "sequence" in scores[0]:
+        assert [(r["sequence"], int(r["true_label"])) for r in scores] == test
 
     labels = [label for _, label in test]
     exact = [i for i, (seq, _) in enumerate(test) if seq in train_labels]
@@ -518,8 +534,6 @@ def main() -> None:
         train_pos_total=int(fungal["released_distinct_train_positives"]),
         rice_pos_matches=int(rice["released_distinct_positive_matches"]),
         residual_overlap_n=int(lineage["absent_window_rows_overlapping_at_every_placement"]),
-        table=table,
-        panel_names=panel_names,
     )
 
 

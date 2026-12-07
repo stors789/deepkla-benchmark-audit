@@ -82,6 +82,12 @@ def main() -> None:
         default=REPO_ROOT / "replay_out/protein_interval_overlap.json",
         help="Output JSON path (default: replay_out/protein_interval_overlap.json).",
     )
+    parser.add_argument(
+        "--placements-tsv",
+        type=Path,
+        default=None,
+        help="Output TSV path for the 124 residual window placements on UP000001798 (default: <out dir>/residual_test_window_placements_124.tsv).",
+    )
     args = parser.parse_args()
     sources = args.data_dir
 
@@ -93,6 +99,10 @@ def main() -> None:
     test_positive = {seq for seq, label in test if label == 1}
     absent = [(seq, label) for seq, label in test if seq not in train_windows]
     absent_windows = {seq for seq, _ in absent}
+    absent_rows_by_window: dict[str, list[tuple[int, int]]] = defaultdict(list)
+    for row_idx, (seq, label) in enumerate(test):
+        if seq in absent_windows:
+            absent_rows_by_window[seq].append((row_idx, label))
     union = train_windows | absent_windows
     assert all(len(seq) == 51 and seq[25] == "K" for seq in union)
 
@@ -108,8 +118,10 @@ def main() -> None:
     protein_test = set()
     protein_train_positive = set()
     protein_test_positive = set()
+    placement_rows: list[dict[str, object]] = []
 
     for accession, protein in reference_proteins(sources / "proteomes/UP000001798_botrytis.fasta.gz"):
+        uniprot_acc = accession.split("|")[1] if "|" in accession else accession
         matches = list(center_matches(protein, union))
         train_centers = [i for window, i in matches if window in train_windows]
         if train_centers:
@@ -125,18 +137,60 @@ def main() -> None:
                 sites.add(window)
                 reference_ids[window].add(accession)
                 placement_counts[window] += 1
+                paired_rows = absent_rows_by_window[window]
+                test_start_1 = center - 24
+                test_center_1 = center + 1
+                test_end_1 = center + 26
                 if train_centers:
                     protein_shared.add(window)
                     gap = min(abs(center - i) for i in train_centers)
+                    tied_centers = sorted(i for i in train_centers if abs(center - i) == gap)
+                    nearest_c = tied_centers[0]
+                    nearest_start_1 = nearest_c - 24
+                    nearest_center_1 = nearest_c + 1
+                    nearest_end_1 = nearest_c + 26
+                    tied_intervals = ";".join(f"{tc - 24}-{tc + 26}" for tc in tied_centers)
+                    shared = max(0, 51 - gap)
                     nearest_center_gaps.append(gap)
                     if gap <= 50:
                         overlapping.add(window)
                         overlapping_placements[window] += 1
-                        shared_lengths[window].append(51 - gap)
+                        shared_lengths[window].append(shared)
+                else:
+                    gap = None
+                    tied_centers = []
+                    nearest_start_1 = None
+                    nearest_center_1 = None
+                    nearest_end_1 = None
+                    tied_intervals = ""
+                    shared = 0
+                placement_rows.append({
+                    "_sort_row": paired_rows[0][0],
+                    "test_row_idx_0based": ";".join(str(idx) for idx, _ in paired_rows),
+                    "test_record_num_1based": ";".join(str(idx + 1) for idx, _ in paired_rows),
+                    "released_labels": ";".join(str(lbl) for _, lbl in paired_rows),
+                    "test_row_count": len(paired_rows),
+                    "window_51aa": window,
+                    "uniprot_accession": uniprot_acc,
+                    "test_start_1based": test_start_1,
+                    "test_center_k_1based": test_center_1,
+                    "test_end_1based": test_end_1,
+                    "nearest_train_start_1based": "" if nearest_start_1 is None else nearest_start_1,
+                    "nearest_train_center_k_1based": "" if nearest_center_1 is None else nearest_center_1,
+                    "nearest_train_end_1based": "" if nearest_end_1 is None else nearest_end_1,
+                    "nearest_train_tie_count": len(tied_centers),
+                    "tied_nearest_train_intervals_1based": tied_intervals,
+                    "center_distance_aa": "" if gap is None else gap,
+                    "shared_residues_aa": shared,
+                })
 
     with args.scores_csv.open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
-    assert [(row["sequence"], int(row["true_label"])) for row in rows] == test
+    assert [(int(row["row_idx"]), int(row["true_label"])) for row in rows] == [
+        (idx, label) for idx, (_, label) in enumerate(test)
+    ]
+    if rows and "sequence" in rows[0]:
+        assert [(row["sequence"], int(row["true_label"])) for row in rows] == test
     raw = [(int(row["true_label"]), float(row["webserver_51bp_rusuan_test_score"])) for row in rows]
     displayed = [(label, float("%.2f" % (score * 100))) for label, score in raw]
     counts = Counter(label for _, label in absent)
@@ -186,9 +240,37 @@ def main() -> None:
         "raw_server_scores": score_metrics(raw),
         "server_displayed_percent_to_2_decimals": score_metrics(displayed),
     }
+    placements_tsv = args.placements_tsv or (args.out.parent / "residual_test_window_placements_124.tsv")
+    placement_rows.sort(
+        key=lambda r: (int(r["_sort_row"]), str(r["uniprot_accession"]), int(r["test_start_1based"]))
+    )
+    fieldnames = [
+        "test_row_idx_0based",
+        "test_record_num_1based",
+        "released_labels",
+        "test_row_count",
+        "window_51aa",
+        "uniprot_accession",
+        "test_start_1based",
+        "test_center_k_1based",
+        "test_end_1based",
+        "nearest_train_start_1based",
+        "nearest_train_center_k_1based",
+        "nearest_train_end_1based",
+        "nearest_train_tie_count",
+        "tied_nearest_train_intervals_1based",
+        "center_distance_aa",
+        "shared_residues_aa",
+    ]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {args.out}")
+    placements_tsv.parent.mkdir(parents=True, exist_ok=True)
+    with placements_tsv.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        for row in placement_rows:
+            writer.writerow({k: row[k] for k in fieldnames})
+    print(f"Wrote {args.out} and {placements_tsv}")
 
 
 if __name__ == "__main__":

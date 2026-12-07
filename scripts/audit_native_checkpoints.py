@@ -10,9 +10,9 @@ Checkpoints (under --data-dir, default data/raw):
      Keras 2.1.2 full model+optimizer HDF5, 1,243,936 B,
      SHA-256 efa2b16c5acaa9d01888b1dbc4f36c97655e2b6a3695e04285691c0c5c08093b).
 
-Implements the exact Keras 2.0.6 / 2.1.2 TensorFlow-backend forward pass directly
-from the HDF5 float32 weight arrays on single-threaded CPU without executing
-upstream top-level scripts:
+Implements a NumPy operator reconstruction of the Keras 2.0.6 / 2.1.2
+TensorFlow-backend inference graph directly from the HDF5 float32 weight arrays
+on single-threaded CPU without executing upstream top-level scripts:
   - Encoding: trans() + createTrainTestData(nb_words=23, start_char=1,
     oov_char=2, index_from=3) + pre-padding to maxlen=200 (maps 'Y'=20 -> 23 -> oov=2).
   - Architecture:
@@ -353,7 +353,6 @@ def main() -> None:
             "in_train_neg",
             "github_51bp_rusuan_score",
             "webserver_51bp_rusuan_test_score",
-            "sequence",
         ])
         for i, (seq, lbl) in enumerate(test_rows):
             w.writerow([
@@ -364,7 +363,6 @@ def main() -> None:
                 int(seq in train_neg_set),
                 f"{s_te_gh[i]:.10f}",
                 f"{s_te_ws[i]:.10f}",
-                seq,
             ])
 
     with out_csv_train.open("w", newline="", encoding="utf-8") as f:
