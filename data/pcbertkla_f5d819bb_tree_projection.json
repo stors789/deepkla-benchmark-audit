@@ -1,0 +1,53 @@
+{
+  "repository": "ZhangHongqi215/PCBert-Kla",
+  "commit": "f5d819bb065d11295acc2cdb6bbfd0729527dd2e",
+  "sha": "f5d819bb065d11295acc2cdb6bbfd0729527dd2e",
+  "truncated": false,
+  "tree": [
+    {
+      "path": ".ipynb_checkpoints",
+      "type": "tree",
+      "sha": "14ee8aa9fd261b76cf2f5342124834c5ad7011e8"
+    },
+    {
+      "path": ".ipynb_checkpoints/PCBert-Kla-checkpoint.ipynb",
+      "type": "blob",
+      "sha": "4d453b414ecc6ca4b154eecd91151ccbcccdf988"
+    },
+    {
+      "path": "PCBert-Kla.ipynb",
+      "type": "blob",
+      "sha": "5a5b2152718a01ab85c7cfda7bfd8d09a1785d48"
+    },
+    {
+      "path": "README.md",
+      "type": "blob",
+      "sha": "bdc11c81a40e04f13536d49141fe52f15557ce83"
+    },
+    {
+      "path": "data",
+      "type": "tree",
+      "sha": "3c1cef0ac4f0578c1f983c100fbfb296af1ded99"
+    },
+    {
+      "path": "data/feature_test.csv",
+      "type": "blob",
+      "sha": "cbb429c1fdae5d8bb3406b0daff45c07efbc7de6"
+    },
+    {
+      "path": "data/feature_train.csv",
+      "type": "blob",
+      "sha": "bed5595eae36e54c1e1e8f360c592d0a0a67239a"
+    },
+    {
+      "path": "data/test.csv",
+      "type": "blob",
+      "sha": "f0baf275eeb1003e61904410ccaaeebdb0cfa17c"
+    },
+    {
+      "path": "data/train.csv",
+      "type": "blob",
+      "sha": "b0ceecf609d536aa0f0742e25f0759a11cf76dcd"
+    }
+  ]
+}

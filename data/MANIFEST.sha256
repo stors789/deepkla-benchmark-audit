@@ -1,0 +1,94 @@
+# Official upstream input provenance and SHA-256 ledger.
+# Paths are relative to the repository root. Downloaded files live under data/raw/
+# and are excluded from version control so third-party data, model checkpoints,
+# spreadsheets, and publisher documents are never redistributed in this repository.
+#
+# Use `python scripts/fetch_figure_inputs.py` to fetch and verify the four pinned
+# public sequence files required for the Figure 1 and lookup replay.
+# Use `python scripts/fetch_figure_inputs.py --group github` to also fetch the
+# remaining pinned GitHub files listed below.
+
+# --- Core figure and external lookup inputs (pinned GitHub commits) ---
+# https://raw.githubusercontent.com/linDing-group/DeepKla/d9f0f5ef987cd65f1562f1ba312e5608ddd44f9e/DeepKla/data/upTrain.fa
+2819fe14da1902dacd94f63725baf665ae4524be087886b78b81406dad1d9bd9  data/raw/deep_train.fa
+# https://raw.githubusercontent.com/linDing-group/DeepKla/d9f0f5ef987cd65f1562f1ba312e5608ddd44f9e/DeepKla/data/fungiForTest.fa
+da87956e4b3674fa49deb3fa3c9d7a19eaa620808fc661d470fbd9879e91d4b0  data/raw/deep_test.fa
+# https://raw.githubusercontent.com/ZhangHongqi215/PCBert-Kla/f5d819bb065d11295acc2cdb6bbfd0729527dd2e/data/train.csv
+5a2f2f220c4761b963b9c4487573f4d6fad516d820ef29837c8553075fa05824  data/raw/pcb_train.csv
+# https://raw.githubusercontent.com/ZhangHongqi215/PCBert-Kla/f5d819bb065d11295acc2cdb6bbfd0729527dd2e/data/test.csv
+f37a441710fb7198c17a104585ac723aa76afd51ff21dc31224aacb89b855d21  data/raw/pcb_test.csv
+
+# --- Additional pinned GitHub source files, features, code, and checkpoints ---
+# https://raw.githubusercontent.com/linDing-group/DeepKla/d9f0f5ef987cd65f1562f1ba312e5608ddd44f9e/DeepKla/predict/51bp_rusuan.h5
+1b75a502b57b25d875232c7820f66dff33714890de5b2cfcfbadf3a7d2925103  data/raw/deep_original.h5
+# https://raw.githubusercontent.com/linDing-group/DeepKla/d9f0f5ef987cd65f1562f1ba312e5608ddd44f9e/DeepKla/train/SEL_CNN_BiGRU_Attention.py
+61d0a9e65895bbcb0c9e7941ae48a1c33b9b8c3d3b413b8850e64e101c4f6ffc  data/raw/deep_train.py
+# https://raw.githubusercontent.com/ZhangHongqi215/PCBert-Kla/f5d819bb065d11295acc2cdb6bbfd0729527dd2e/data/feature_train.csv
+dc1f19a95bf420804203ab2db1010e15cb925f1bb050b5cdd4066a23c15a942b  data/raw/pcbert_features/feature_train.csv
+# https://raw.githubusercontent.com/ZhangHongqi215/PCBert-Kla/f5d819bb065d11295acc2cdb6bbfd0729527dd2e/data/feature_test.csv
+1f40f209bdf55b6edbc663785271d17e9ea637207dbd0e46ce6c25fc46b17738  data/raw/pcbert_features/feature_test.csv
+# https://raw.githubusercontent.com/ZhangHongqi215/PCBert-Kla/f5d819bb065d11295acc2cdb6bbfd0729527dd2e/PCBert-Kla.ipynb
+c65d0fffe22ba2d6c95f7396d57ca19abe5d627989f0b9dbd7896a49bbb33400  data/raw/pcb_model.ipynb
+# https://raw.githubusercontent.com/scikit-learn/scikit-learn/0.20.4/sklearn/model_selection/_split.py
+1f147369ed30af7fd93e80a2cb6cc7286e3200bc444a69e701e7eeb2d6fccd75  data/raw/sklearn0204_split.py
+
+# --- Pinned downstream GitHub repositories checked for file propagation ---
+# https://raw.githubusercontent.com/GGCL7/DeepKlapred/4f84a06fd0efeddf806051d1073056413585e6bc/Data/train.txt
+2819fe14da1902dacd94f63725baf665ae4524be087886b78b81406dad1d9bd9  data/raw/downstream/GGCL7__DeepKlapred/Data/train.txt
+# https://raw.githubusercontent.com/GGCL7/DeepKlapred/4f84a06fd0efeddf806051d1073056413585e6bc/Data/test.txt
+da87956e4b3674fa49deb3fa3c9d7a19eaa620808fc661d470fbd9879e91d4b0  data/raw/downstream/GGCL7__DeepKlapred/Data/test.txt
+# https://raw.githubusercontent.com/GGCL7/DeepKlapred/4f84a06fd0efeddf806051d1073056413585e6bc/Data/Expanded%20dataset/train.txt
+c8617a7be06a06ce3ffb59c7e02607a6b82f07cd317575479909a9e2253389a7  data/raw/downstream/GGCL7__DeepKlapred/Data/Expanded dataset/train.txt
+# https://raw.githubusercontent.com/GGCL7/DeepKlapred/4f84a06fd0efeddf806051d1073056413585e6bc/Data/Expanded%20dataset/test.txt
+d7a01374d4203b6f8685c454cccfdcf74f76d4e22dba9bd6252e15b2249d407f  data/raw/downstream/GGCL7__DeepKlapred/Data/Expanded dataset/test.txt
+# https://raw.githubusercontent.com/yiqi-li/KlaBenchmark/13991f5001a9bc380d501255dde75ab6bf001795/dataset/PCBert-Kla/External_generalization/original_model_dataset/train.tsv
+8f2064efe2ff567142f253194d0bdaaba7a9c926551ba6e6340452dc33628362  data/raw/downstream/yiqi-li__KlaBenchmark/dataset/PCBert-Kla/External_generalization/original_model_dataset/train.tsv
+# https://raw.githubusercontent.com/yiqi-li/KlaBenchmark/13991f5001a9bc380d501255dde75ab6bf001795/dataset/PCBert-Kla/External_generalization/original_model_dataset/val.tsv
+34c550fff0885737298aea19cc080ab8a7170f44ee5e05ce515426d659afc2b8  data/raw/downstream/yiqi-li__KlaBenchmark/dataset/PCBert-Kla/External_generalization/original_model_dataset/val.tsv
+# https://raw.githubusercontent.com/yiqi-li/KlaBenchmark/13991f5001a9bc380d501255dde75ab6bf001795/dataset/PCBert-Kla/External_generalization/original_model_dataset/test.tsv
+265e184f7fc4245c3e083e6c5246d4e11af1802a17266185f807aea21b1fd7da  data/raw/downstream/yiqi-li__KlaBenchmark/dataset/PCBert-Kla/External_generalization/original_model_dataset/test.tsv
+# https://raw.githubusercontent.com/Cindy-ntu/BiCrossMFB-Kla/c2c7df1efa05f57e48b2f281219e1f36bcd5b523/data/train_positive.fasta
+57beb4d14e24b4a2c433d9fcbefc19d08d11627ad5130622ee58ca82402465d6  data/raw/downstream/Cindy-ntu__BiCrossMFB-Kla/data/train_positive.fasta
+# https://raw.githubusercontent.com/Cindy-ntu/BiCrossMFB-Kla/c2c7df1efa05f57e48b2f281219e1f36bcd5b523/data/train_negative.fasta
+91d4f218af8f45aaf8bbba4426e610de9ea7bd76de030f519c05307c51366887  data/raw/downstream/Cindy-ntu__BiCrossMFB-Kla/data/train_negative.fasta
+# https://raw.githubusercontent.com/Cindy-ntu/BiCrossMFB-Kla/c2c7df1efa05f57e48b2f281219e1f36bcd5b523/data/test_positive.fasta
+5cc2a28ab66dd964620856479565faa807b58991d382ba73cea097b1a2f92414  data/raw/downstream/Cindy-ntu__BiCrossMFB-Kla/data/test_positive.fasta
+# https://raw.githubusercontent.com/Cindy-ntu/BiCrossMFB-Kla/c2c7df1efa05f57e48b2f281219e1f36bcd5b523/data/test_negative.fasta
+8caaa2fb443c441b73d51a060c3b774d9159e9dc1c893dad3f01ed31db0a2c0f  data/raw/downstream/Cindy-ntu__BiCrossMFB-Kla/data/test_negative.fasta
+# https://raw.githubusercontent.com/Cindy-ntu/BiCrossMFB-Kla/c2c7df1efa05f57e48b2f281219e1f36bcd5b523/predictions.csv
+fcc59deb8c4eb869a868ebde4352a6266f3f3b4e91c9ca3623e619a1836fa48f  data/raw/downstream/Cindy-ntu__BiCrossMFB-Kla/predictions.csv
+
+# --- Official DeepKla web-server archives (historical HTTP host; HTTPS unsupported; verify SHA-256) ---
+# http://lin-group.cn/server/DeepKla/predict/code.rar
+d293697e27cd386665ce9a49bf98069e6646a1b13820a5336a7b6d2368a3125b  data/raw/webserver_code.rar
+# Extracted member `51bp_rusuan_test.h5` from webserver_code.rar above
+efa2b16c5acaa9d01888b1dbc4f36c97655e2b6a3695e04285691c0c5c08093b  data/raw/webserver_extracted/code/51bp_rusuan_test.h5
+# http://lin-group.cn/server/DeepKla/data/data.rar
+09c9652d9cd6b4efe67da78036385b834df4bbaf3c7ca4c019290e2453a5c406  data/raw/webserver_data.rar
+
+# --- Reference proteomes (UniProt release 2026_04, 2026-11-04; stream endpoint updates on new releases) ---
+# https://rest.uniprot.org/uniprotkb/stream?query=proteome:UP000059680&format=fasta&compressed=true
+09e1d720656e90031df82cfb71bf29029583f200c74e2ee6c7fd7d715e04c6c7  data/raw/proteomes/UP000059680_rice.fasta.gz
+# https://rest.uniprot.org/uniprotkb/stream?query=proteome:UP000001798&format=fasta&compressed=true
+e9d832341dd313647abf42036769e780221cd17926448c608b32210e06019a1e  data/raw/proteomes/UP000001798_botrytis.fasta.gz
+
+# --- Primary proteomics supplementary tables and UniProt retired accession records ---
+# https://pmc-oa-opendata.s3.amazonaws.com/PMC7649125.1/Table_1.XLSX
+b961095860dcc93ede817fd51b171cd336754ba2c47ccf376425c29b7ae50188  data/raw/primary_site_lineage/gao2020_table1.xlsx
+# Canonical DOI: https://doi.org/10.1021/acs.jafc.1c00760.s001 (direct redirect may return HTTP 403; official ACS Figshare item 14991723 mirror below)
+# https://ndownloader.figshare.com/files/28857807
+50a05560aedea32b29c99986e2ff21c2aeeaa005ad094dc1ef39914833470573  data/raw/primary_site_lineage/jf1c00760_si_001.xlsx
+# https://rest.uniprot.org/uniprotkb/A0A384J5P0.json
+e2b14416bb9c3e6c96ec67b430a8893e926871bd9a83f8ae5f45ef4c87284126  data/raw/primary_site_lineage/uniprot_A0A384J5P0.json
+# https://rest.uniprot.org/uniprotkb/A0A384JSE7.json
+9f8835cc27c6f0f9d221495c1fdf0a59d1a671f6962db48e3cb05272089e5065  data/raw/primary_site_lineage/uniprot_A0A384JSE7.json
+
+# --- Publisher article XML and API snapshots (transient retrieval; not redistributed) ---
+# https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12629241/fullTextXML
+58d72a2e99d6ecf26476a0f5c2920166de72231d9dbf078e49467531140ea427  data/raw/pcbertkla_PMC12629241.xml
+# Original raw GitHub Trees API response for ZhangHongqi215/PCBert-Kla @ f5d819bb065d11295acc2cdb6bbfd0729527dd2e
+# Live API formatting can vary; semantic (type, path, sha) equality is verified against data/pcbertkla_f5d819bb_tree_projection.json
+3d8e3cc5459e265e8fefca34af28304873cb1e0b689ff54cbac279da1056138b  data/raw/PCBert-Kla_tree.json
+# Original OpenAlex citing-works JSON snapshot for cites:W4220742882 (88 returned records, metadata cited_by_count=89, accessed 2026-12-03)
+# Live OpenAlex cites counts advance over time; normalized public bibliographic fields are tracked in results/deepkla_88_citing_works_classification.csv
+8b2ac961a3e1b76f2c8cd5047a3f718ef5106aeefe235a5bc165ed4a2bde8815  data/raw/citations/deepkla_citing_openalex.json

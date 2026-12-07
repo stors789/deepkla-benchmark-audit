@@ -1,0 +1,288 @@
+{
+  "schema": "deepkla_audit_disclosures_and_citations_v1",
+  "pcbert_external_score_attribution": {
+    "figure4_source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12629241.1/bbaf615f4.jpg",
+    "figure4d_auroc_by_fold": [
+      0.9823,
+      0.9621,
+      0.9692,
+      0.978,
+      0.9726
+    ],
+    "figure4d_mean_auroc": 0.97284,
+    "figure4g_confusions_by_fold": [
+      {
+        "tn": 165,
+        "fp": 12,
+        "fn": 6,
+        "tp": 171
+      },
+      {
+        "tn": 165,
+        "fp": 12,
+        "fn": 7,
+        "tp": 170
+      },
+      {
+        "tn": 167,
+        "fp": 10,
+        "fn": 6,
+        "tp": 171
+      },
+      {
+        "tn": 164,
+        "fp": 13,
+        "fn": 6,
+        "tp": 171
+      },
+      {
+        "tn": 166,
+        "fp": 11,
+        "fn": 6,
+        "tp": 171
+      }
+    ],
+    "figure4g_mean_accuracy": 0.9497175141242938,
+    "table2_reported_auroc": 0.9646,
+    "table2_aggregation_scope": "The footnote reports a combined curve from the five folds. Original predicted probabilities are unavailable for replaying the combined curve."
+  },
+  "disclosure_audit": {
+    "DeepKla_iMeta_2022_PMC10989745": {
+      "disclosed_oversampling": "YES — Methods states: 'To balance the positive and negative data, we used oversampling of positive samples to keep the positive and negative data with a ratio of 1:1.'",
+      "prior_disclosure_10x_multiplicity": "Auto-Kla (2023) reports DeepKla's initial 172 positives and tenfold replication in its comparison methods (doi 10.1093/bib/bbad070).",
+      "disclosed_10x_duplication_before_split_or_cv": "The inspected DeepKla paper and supplements do not describe the concrete released split memberships or the number of copied positives across each evaluated partition.",
+      "disclosed_train_test_overlap_255_of_354": "The main text describes fungiForTest.fa as independent. The inspected main text and two supplementary files do not report the measured 255/354 exact sequence overlap.",
+      "disclosed_botrytis_in_rice_training_set": "The paper states that “lactylation data for rice were collected from literature as training data [2]”. All 1,839 distinct windows in the released training file match the pinned Botrytis cinerea UP000001798 reference."
+    },
+    "PCBert_Kla_BIB_2025_PMC12629241": {
+      "disclosed_dataset_origin": "The main text states reuse of the DeepKla training and external test data without modification and refers to Table S1 for sample counts.",
+      "disclosed_pre_split_duplication_or_test_overlap_or_species_error": "The inspected main text does not report the measured presplit duplication, exact train–test overlap, or findings from the reference proteome comparisons. The contents of Tables S1–S8 remain unverified.",
+      "disclosed_per_epoch_test_fold_selection_in_notebook": "PARTIAL/CONFLICTING — Methods states early stopping on validation accuracy, whereas released PCBert-Kla.ipynb (f5d819bb) evaluates KFold(5, seed=42) test_index every epoch and checkpoints best test_acc.",
+      "supplement_tables_S1_to_S8_scope": "Full-text XML and PDF identify the referenced tables. The separately distributed table bodies were unavailable in the inspected public copies.",
+      "public_weights_or_raw_scores_availability": "The pinned GitHub tree f5d819bb contains no PCBert-Kla checkpoints or raw test scores. The declared home page served an unrelated predictor on the access date. The original scores remain unavailable for stratified evaluation."
+    }
+  },
+  "openalex_citation_audit": {
+    "citing_openalex_file": "data/raw/citations/deepkla_citing_openalex.json",
+    "citing_openalex_sha256": "8b2ac961a3e1b76f2c8cd5047a3f718ef5106aeefe235a5bc165ed4a2bde8815",
+    "work_metadata_cited_by_count": 89,
+    "returned_records_denominator": 88,
+    "classification_csv": "deepkla_88_citing_works_classification.csv",
+    "classification_csv_sha256": "e939f8757043e7abecc1caab24f168a8a3a2e60f30d6e9ab83ce4e42bda576f9",
+    "category_counts_in_88_works": {
+      "Cat1_metadata_screen_only": 72,
+      "Cat2_kla_ml_own_or_curated_dataset": 12,
+      "Cat4_verifiable_exact_file_copy": 2,
+      "Cat1_fulltext_review": 2
+    },
+    "verifiable_exact_copies_in_88_works": [
+      "PCBert-Kla (Briefings in Bioinformatics 2025, 10.1093/bib/bbaf615, ZhangHongqi215/PCBert-Kla @ f5d819bb)",
+      "DeepKlapred (Int. J. Biol. Macromol. 2024, 10.1016/j.ijbiomac.2024.137668, GGCL7/DeepKlapred @ 4f84a06f)"
+    ],
+    "additional_nov2026_public_repos_propagating_exact_3487_354": [
+      "yiqi-li/KlaBenchmark @ 13991f5001 (KlaAtlas benchmark release; the three original-model directories preserve the train/validation and test multisets)",
+      "Cindy-ntu/BiCrossMFB-Kla @ c2c7df1efa (Nov 2026: redistributes exact 1,720+1,767 & 177+177 FASTAs + 354-row predictions.csv where ALL AUC=0.9812 collapses to Unseen-99 AUC=0.7127, Sn=0.0000)"
+    ],
+    "prior_collision_on_root_cause": "Checked literature includes prior reports of weak external performance. Direct precedent for the narrower released-file overlap and species findings remains subject to independent review."
+  },
+  "downstream_repo_receipts": {
+    "ZhangHongqi215/PCBert-Kla": {
+      "doi": "10.1093/bib/bbaf615",
+      "venue": "Briefings in Bioinformatics (2025)",
+      "openalex_idx": 46,
+      "pinned_commit": "f5d819bb065d11295acc2cdb6bbfd0729527dd2e",
+      "files_in_repo": [
+        ".ipynb_checkpoints/PCBert-Kla-checkpoint.ipynb",
+        "PCBert-Kla.ipynb",
+        "README.md",
+        "data/feature_test.csv",
+        "data/feature_train.csv",
+        "data/test.csv",
+        "data/train.csv"
+      ],
+      "has_pretrained_weights_in_repo": false,
+      "declared_webserver_check": {
+        "url": "http://pcbert-kla.lin-group.cn/",
+        "final_url": "http://pcbert-kla.lin-group.cn/",
+        "status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "size_bytes": 3031,
+        "sha256": "58b2cb5b5bf197f01505dd93a5d23f946dc332b458b2ab141e27d0838dff0731",
+        "title": "RNA-Dependent LLPS Protien-Pred: A Tool for RNA-Dependent LLPS Protein Prediction"
+      },
+      "train_file": {
+        "path": "data/train.csv",
+        "bytes": 242985,
+        "sha256": "5a2f2f220c4761b963b9c4487573f4d6fad516d820ef29837c8553075fa05824",
+        "exact_order_and_multiset_match_deepkla_3487": true
+      },
+      "test_file": {
+        "path": "data/test.csv",
+        "bytes": 24321,
+        "sha256": "f37a441710fb7198c17a104585ac723aa76afd51ff21dc31224aacb89b855d21",
+        "exact_order_and_multiset_match_deepkla_354": true
+      },
+      "classification": "Cat4_verifiable_exact_file_copy"
+    },
+    "GGCL7/DeepKlapred": {
+      "doi": "10.1016/j.ijbiomac.2024.137668",
+      "venue": "International Journal of Biological Macromolecules (2024)",
+      "openalex_idx": 42,
+      "pinned_commit": "4f84a06fd0efeddf806051d1073056413585e6bc",
+      "train_txt": {
+        "bytes": 191784,
+        "sha256": "2819fe14da1902dacd94f63725baf665ae4524be087886b78b81406dad1d9bd9",
+        "bit_exact_equal_deepkla_upTrain_fa": true
+      },
+      "test_txt": {
+        "bytes": 19469,
+        "sha256": "da87956e4b3674fa49deb3fa3c9d7a19eaa620808fc661d470fbd9879e91d4b0",
+        "bit_exact_equal_deepkla_fungiForTest_fa": true
+      },
+      "expanded_train_txt": {
+        "bytes": 210870,
+        "sha256": "c8617a7be06a06ce3ffb59c7e02607a6b82f07cd317575479909a9e2253389a7"
+      },
+      "expanded_test_txt": {
+        "bytes": 52800,
+        "sha256": "d7a01374d4203b6f8685c454cccfdcf74f76d4e22dba9bd6252e15b2249d407f"
+      },
+      "note": "Data/train.txt and Data/test.txt are byte-identical to the two DeepKla FASTAs. The expanded files contain additional exact train–test overlap (442 of 960 test rows).",
+      "classification": "Cat4_verifiable_exact_file_copy"
+    },
+    "yiqi-li/KlaBenchmark": {
+      "project": "KlaBenchmark / KlaAtlas",
+      "readme_url": "https://github.com/yiqi-li/KlaBenchmark/blob/13991f5001a9bc380d501255dde75ab6bf001795/README.md",
+      "pinned_commit": "13991f5001a9bc380d501255dde75ab6bf001795",
+      "pcbert_deepkla_deepklapred_original_train_tsv": {
+        "bytes": 169467,
+        "sha256": "8f2064efe2ff567142f253194d0bdaaba7a9c926551ba6e6340452dc33628362",
+        "rows": 3138
+      },
+      "pcbert_deepkla_deepklapred_original_val_tsv": {
+        "bytes": 18861,
+        "sha256": "34c550fff0885737298aea19cc080ab8a7170f44ee5e05ce515426d659afc2b8",
+        "rows": 349
+      },
+      "pcbert_deepkla_deepklapred_original_test_tsv": {
+        "bytes": 19131,
+        "sha256": "265e184f7fc4245c3e083e6c5246d4e11af1802a17266185f807aea21b1fd7da",
+        "rows": 354
+      },
+      "note": "The source directories contain 3,138 training rows, 349 validation rows and 354 test rows preserving the released train+validation (3,487) and test (354) multisets.",
+      "classification": "Companion_2026_benchmark_repackaging_exact_3487_354"
+    },
+    "Cindy-ntu/BiCrossMFB-Kla": {
+      "pinned_commit": "c2c7df1efa05f57e48b2f281219e1f36bcd5b523",
+      "train_pos_sha256": "57beb4d14e24b4a2c433d9fcbefc19d08d11627ad5130622ee58ca82402465d6",
+      "train_neg_sha256": "91d4f218af8f45aaf8bbba4426e610de9ea7bd76de030f519c05307c51366887",
+      "test_pos_sha256": "5cc2a28ab66dd964620856479565faa807b58991d382ba73cea097b1a2f92414",
+      "test_neg_sha256": "8caaa2fb443c441b73d51a060c3b774d9159e9dc1c893dad3f01ed31db0a2c0f",
+      "predictions_csv_sha256": "fcc59deb8c4eb869a868ebde4352a6266f3f3b4e91c9ca3623e619a1836fa48f",
+      "held_out_score_replay": {
+        "all_rows": {
+          "n": 354,
+          "n_pos": 177,
+          "n_neg": 177,
+          "auroc": 0.9811995275942418,
+          "average_precision": 0.973565232461031,
+          "threshold_rule": "> 0.5",
+          "acc": 0.963276836158192,
+          "f1": 0.9631728045325779,
+          "mcc": 0.9265684601464158,
+          "sn": 0.96045197740113,
+          "sp": 0.9661016949152542,
+          "confusion": {
+            "tp": 170,
+            "tn": 171,
+            "fp": 6,
+            "fn": 7
+          }
+        },
+        "exact_overlap": {
+          "n": 255,
+          "n_pos": 170,
+          "n_neg": 85,
+          "auroc": 0.9785467128027681,
+          "average_precision": 0.9799605821064645,
+          "threshold_rule": "> 0.5",
+          "acc": 0.984313725490196,
+          "f1": 0.9883720930232558,
+          "mcc": 0.9649012813540153,
+          "sn": 1.0,
+          "sp": 0.9529411764705882,
+          "confusion": {
+            "tp": 170,
+            "tn": 81,
+            "fp": 4,
+            "fn": 0
+          }
+        },
+        "exact_window_absent": {
+          "n": 99,
+          "n_pos": 7,
+          "n_neg": 92,
+          "auroc": 0.7127329192546583,
+          "average_precision": 0.12683851755280326,
+          "threshold_rule": "> 0.5",
+          "acc": 0.9090909090909091,
+          "f1": 0.0,
+          "mcc": -0.03960812072356316,
+          "sn": 0.0,
+          "sp": 0.9782608695652174,
+          "confusion": {
+            "tp": 0,
+            "tn": 90,
+            "fp": 2,
+            "fn": 7
+          }
+        },
+        "overlap_without_conflicting_labels": {
+          "n": 247,
+          "n_pos": 166,
+          "n_neg": 81,
+          "auroc": 1.0,
+          "average_precision": 0.9999999999999997,
+          "threshold_rule": "> 0.5",
+          "acc": 1.0,
+          "f1": 1.0,
+          "mcc": 1.0,
+          "sn": 1.0,
+          "sp": 1.0,
+          "confusion": {
+            "tp": 166,
+            "tn": 81,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "absent_without_conflicting_labels": {
+          "n": 97,
+          "n_pos": 6,
+          "n_neg": 91,
+          "auroc": 0.7014652014652014,
+          "average_precision": 0.11140501655207538,
+          "threshold_rule": "> 0.5",
+          "acc": 0.9175257731958762,
+          "f1": 0.0,
+          "mcc": -0.0372570207962461,
+          "sn": 0.0,
+          "sp": 0.978021978021978,
+          "confusion": {
+            "tp": 0,
+            "tn": 89,
+            "fp": 2,
+            "fn": 6
+          }
+        }
+      },
+      "note": "Nov 2026 repository redistributing exact 1,720+1,767 train and 177+177 test FASTAs plus saved 354-row predictions.csv (ALL AUC=0.9812, Overlap-255 AUC=0.9785, Unseen-99 AUC=0.7127, Sn=0.0000).",
+      "classification": "Companion_2026_repo_exact_3487_354"
+    },
+    "wuxl-group/KlaDB": {
+      "doi": "10.1186/s12859-026-06736-1",
+      "publication_url": "https://link.springer.com/article/10.1186/s12859-026-06736-1",
+      "prior_evidence": "Records the DeepKla training FASTA hash and 1,839 unique training windows. Evaluates a separate external cohort."
+    }
+  }
+}

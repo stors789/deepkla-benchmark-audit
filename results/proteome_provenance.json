@@ -1,0 +1,346 @@
+{
+  "schema": "deepkla_audit_proteome_provenance_v1",
+  "uniprot_release": "2026_04 (04-November-2026)",
+  "proteomes": {
+    "rice": {
+      "proteome_id": "UP000059680",
+      "organism": "Oryza sativa subsp. japonica (Rice)",
+      "file": "data/raw/proteomes/UP000059680_rice.fasta.gz",
+      "sha256": "09e1d720656e90031df82cfb71bf29029583f200c74e2ee6c7fd7d715e04c6c7",
+      "n_proteins": 48896,
+      "url": "https://rest.uniprot.org/uniprotkb/stream?query=proteome:UP000059680&format=fasta&compressed=true"
+    },
+    "botrytis": {
+      "proteome_id": "UP000001798",
+      "organism": "Botrytis cinerea (strain B05.10)",
+      "file": "data/raw/proteomes/UP000001798_botrytis.fasta.gz",
+      "sha256": "e9d832341dd313647abf42036769e780221cd17926448c608b32210e06019a1e",
+      "n_proteins": 13036,
+      "url": "https://rest.uniprot.org/uniprotkb/stream?query=proteome:UP000001798&format=fasta&compressed=true"
+    }
+  },
+  "window_mapping_csv": "proteome_window_mapping.csv",
+  "window_mapping_csv_sha256": "aeef2552e80cb2a2727355fceaf5ff62fb939746b01545b139d564988329df55",
+  "cohorts": {
+    "train_pos_unique_172": {
+      "n_rows": 172,
+      "n_unique": 172,
+      "classification_counts": {
+        "botrytis_only_exact_51": 172
+      },
+      "exact_51_rice": 0,
+      "exact_51_botrytis": 172,
+      "exact_51_dual_species": 0,
+      "any_hit_rice": 1,
+      "any_hit_botrytis": 172,
+      "multi_protein_ambiguous_rice": 1,
+      "multi_protein_ambiguous_botrytis": 10
+    },
+    "train_neg_unique_1667": {
+      "n_rows": 1667,
+      "n_unique": 1667,
+      "classification_counts": {
+        "botrytis_only_exact_51": 1666,
+        "dual_species_exact_51": 1
+      },
+      "exact_51_rice": 1,
+      "exact_51_botrytis": 1667,
+      "exact_51_dual_species": 1,
+      "any_hit_rice": 6,
+      "any_hit_botrytis": 1667,
+      "multi_protein_ambiguous_rice": 6,
+      "multi_protein_ambiguous_botrytis": 222
+    },
+    "test_all_354": {
+      "n_rows": 354,
+      "n_unique": 349,
+      "classification_counts": {
+        "botrytis_only_exact_51": 354
+      },
+      "exact_51_rice": 0,
+      "exact_51_botrytis": 354,
+      "exact_51_dual_species": 0,
+      "any_hit_rice": 1,
+      "any_hit_botrytis": 354,
+      "multi_protein_ambiguous_rice": 1,
+      "multi_protein_ambiguous_botrytis": 35
+    },
+    "test_pos_all_177": {
+      "n_rows": 177,
+      "n_unique": 177,
+      "classification_counts": {
+        "botrytis_only_exact_51": 177
+      },
+      "exact_51_rice": 0,
+      "exact_51_botrytis": 177,
+      "exact_51_dual_species": 0,
+      "any_hit_rice": 1,
+      "any_hit_botrytis": 177,
+      "multi_protein_ambiguous_rice": 1,
+      "multi_protein_ambiguous_botrytis": 10
+    },
+    "test_pos_overlap_170": {
+      "n_rows": 170,
+      "n_unique": 170,
+      "classification_counts": {
+        "botrytis_only_exact_51": 170
+      },
+      "exact_51_rice": 0,
+      "exact_51_botrytis": 170,
+      "exact_51_dual_species": 0,
+      "any_hit_rice": 1,
+      "any_hit_botrytis": 170,
+      "multi_protein_ambiguous_rice": 1,
+      "multi_protein_ambiguous_botrytis": 10
+    },
+    "test_pos_unseen_7": {
+      "n_rows": 7,
+      "n_unique": 7,
+      "classification_counts": {
+        "botrytis_only_exact_51": 7
+      },
+      "exact_51_rice": 0,
+      "exact_51_botrytis": 7,
+      "exact_51_dual_species": 0,
+      "any_hit_rice": 0,
+      "any_hit_botrytis": 7,
+      "multi_protein_ambiguous_rice": 0,
+      "multi_protein_ambiguous_botrytis": 0
+    },
+    "test_neg_all_177": {
+      "n_rows": 177,
+      "n_unique": 177,
+      "classification_counts": {
+        "botrytis_only_exact_51": 177
+      },
+      "exact_51_rice": 0,
+      "exact_51_botrytis": 177,
+      "exact_51_dual_species": 0,
+      "any_hit_rice": 0,
+      "any_hit_botrytis": 177,
+      "multi_protein_ambiguous_rice": 0,
+      "multi_protein_ambiguous_botrytis": 25
+    },
+    "test_neg_overlap_85": {
+      "n_rows": 85,
+      "n_unique": 85,
+      "classification_counts": {
+        "botrytis_only_exact_51": 85
+      },
+      "exact_51_rice": 0,
+      "exact_51_botrytis": 85,
+      "exact_51_dual_species": 0,
+      "any_hit_rice": 0,
+      "any_hit_botrytis": 85,
+      "multi_protein_ambiguous_rice": 0,
+      "multi_protein_ambiguous_botrytis": 7
+    },
+    "test_neg_unseen_92": {
+      "n_rows": 92,
+      "n_unique": 92,
+      "classification_counts": {
+        "botrytis_only_exact_51": 92
+      },
+      "exact_51_rice": 0,
+      "exact_51_botrytis": 92,
+      "exact_51_dual_species": 0,
+      "any_hit_rice": 0,
+      "any_hit_botrytis": 92,
+      "multi_protein_ambiguous_rice": 0,
+      "multi_protein_ambiguous_botrytis": 18
+    }
+  },
+  "unseen_7_test_positives": [
+    {
+      "test_row_idx": 38,
+      "sequence": "TRLANDNKNAKTGGDRQFNGLVDVYKKTLASDGIAGLYRGFGPSVAGIVVY",
+      "classification": "botrytis_only_exact_51",
+      "rice": {
+        "match_type": "unmatched",
+        "n_hits": 0,
+        "n_proteins": 0,
+        "accessions": [],
+        "sample_hit": null
+      },
+      "botrytis": {
+        "match_type": "exact_51",
+        "n_hits": 1,
+        "n_proteins": 1,
+        "accessions": [
+          "A0A384JBI6"
+        ],
+        "sample_hit": {
+          "acc": "A0A384JBI6",
+          "k_pos_1based": 173,
+          "prot_len": 313
+        }
+      },
+      "in_train_pos": false,
+      "in_train_neg": false
+    },
+    {
+      "test_row_idx": 61,
+      "sequence": "GLKAEILGSFAPTTQKKGAKVNLHFKQPNFHGRAFFDLLKGPTATVDAVIG",
+      "classification": "botrytis_only_exact_51",
+      "rice": {
+        "match_type": "unmatched",
+        "n_hits": 0,
+        "n_proteins": 0,
+        "accessions": [],
+        "sample_hit": null
+      },
+      "botrytis": {
+        "match_type": "exact_51",
+        "n_hits": 1,
+        "n_proteins": 1,
+        "accessions": [
+          "A0A384JFP6"
+        ],
+        "sample_hit": {
+          "acc": "A0A384JFP6",
+          "k_pos_1based": 118,
+          "prot_len": 283
+        }
+      },
+      "in_train_pos": false,
+      "in_train_neg": false
+    },
+    {
+      "test_row_idx": 123,
+      "sequence": "EGTEDAEQKVNNVVNSFRLNSTSFDKKSYLVHLKGYMKTVKKHLEESGASA",
+      "classification": "botrytis_only_exact_51",
+      "rice": {
+        "match_type": "unmatched",
+        "n_hits": 0,
+        "n_proteins": 0,
+        "accessions": [],
+        "sample_hit": null
+      },
+      "botrytis": {
+        "match_type": "exact_51",
+        "n_hits": 1,
+        "n_proteins": 1,
+        "accessions": [
+          "A0A384JUY7"
+        ],
+        "sample_hit": {
+          "acc": "A0A384JUY7",
+          "k_pos_1based": 80,
+          "prot_len": 169
+        }
+      },
+      "in_train_pos": false,
+      "in_train_neg": false
+    },
+    {
+      "test_row_idx": 125,
+      "sequence": "YLRVSFKNTRETAQAINGWKLQRAVKFLENVQEHKEAVAMRRYAGGTGRAA",
+      "classification": "botrytis_only_exact_51",
+      "rice": {
+        "match_type": "unmatched",
+        "n_hits": 0,
+        "n_proteins": 0,
+        "accessions": [],
+        "sample_hit": null
+      },
+      "botrytis": {
+        "match_type": "exact_51",
+        "n_hits": 1,
+        "n_proteins": 1,
+        "accessions": [
+          "A0A384JUY8"
+        ],
+        "sample_hit": {
+          "acc": "A0A384JUY8",
+          "k_pos_1based": 46,
+          "prot_len": 187
+        }
+      },
+      "in_train_pos": false,
+      "in_train_neg": false
+    },
+    {
+      "test_row_idx": 143,
+      "sequence": "KTVKKSAKVIIERYYPKLTLDFETNKRICDEIAIIASKRLRNKIAGYTTHL",
+      "classification": "botrytis_only_exact_51",
+      "rice": {
+        "match_type": "unmatched",
+        "n_hits": 0,
+        "n_proteins": 0,
+        "accessions": [],
+        "sample_hit": null
+      },
+      "botrytis": {
+        "match_type": "exact_51",
+        "n_hits": 1,
+        "n_proteins": 1,
+        "accessions": [
+          "A0A384JY93"
+        ],
+        "sample_hit": {
+          "acc": "A0A384JY93",
+          "k_pos_1based": 32,
+          "prot_len": 147
+        }
+      },
+      "in_train_pos": false,
+      "in_train_neg": false
+    },
+    {
+      "test_row_idx": 169,
+      "sequence": "GKLTGMSMRVPTANVSVVDLTVRIEKGASYDEIKAVIKKAADGPLKGILAY",
+      "classification": "botrytis_only_exact_51",
+      "rice": {
+        "match_type": "unmatched",
+        "n_hits": 0,
+        "n_proteins": 0,
+        "accessions": [],
+        "sample_hit": null
+      },
+      "botrytis": {
+        "match_type": "exact_51",
+        "n_hits": 1,
+        "n_proteins": 1,
+        "accessions": [
+          "A0A384K4A5"
+        ],
+        "sample_hit": {
+          "acc": "A0A384K4A5",
+          "k_pos_1based": 251,
+          "prot_len": 338
+        }
+      },
+      "in_train_pos": false,
+      "in_train_neg": false
+    },
+    {
+      "test_row_idx": 176,
+      "sequence": "SQKPASSLNKTTYSKSGRKTFAGVAKTVAQGGYRSDLRAEAVARSSAILES",
+      "classification": "botrytis_only_exact_51",
+      "rice": {
+        "match_type": "unmatched",
+        "n_hits": 0,
+        "n_proteins": 0,
+        "accessions": [],
+        "sample_hit": null
+      },
+      "botrytis": {
+        "match_type": "exact_51",
+        "n_hits": 1,
+        "n_proteins": 1,
+        "accessions": [
+          "A0A384K801"
+        ],
+        "sample_hit": {
+          "acc": "A0A384K801",
+          "k_pos_1based": 100,
+          "prot_len": 150
+        }
+      },
+      "in_train_pos": false,
+      "in_train_neg": false
+    }
+  ],
+  "n_unmatched_test_rows": 0,
+  "sample_unmatched_test_rows": []
+}

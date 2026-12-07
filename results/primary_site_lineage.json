@@ -1,0 +1,42 @@
+{
+  "schema": "deepkla_audit_primary_site_lineage_v1",
+  "sources": {
+    "gao2020_table1.xlsx": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7649125.1/Table_1.XLSX",
+    "jf1c00760_si_001.xlsx": "https://doi.org/10.1021/acs.jafc.1c00760.s001",
+    "jf1c00760_si_001.xlsx_acs_figshare_mirror": "https://ndownloader.figshare.com/files/28857807",
+    "retired_accessions": {
+      "A0A384J5P0": "https://rest.uniprot.org/uniprotkb/A0A384J5P0.json",
+      "A0A384JSE7": "https://rest.uniprot.org/uniprotkb/A0A384JSE7.json"
+    }
+  },
+  "source_sha256": {
+    "gao2020_table1.xlsx": "b961095860dcc93ede817fd51b171cd336754ba2c47ccf376425c29b7ae50188",
+    "jf1c00760_si_001.xlsx": "50a05560aedea32b29c99986e2ff21c2aeeaa005ad094dc1ef39914833470573",
+    "uniprot_A0A384J5P0.json": "e2b14416bb9c3e6c96ec67b430a8893e926871bd9a83f8ae5f45ef4c87284126",
+    "uniprot_A0A384JSE7.json": "9f8835cc27c6f0f9d221495c1fdf0a59d1a671f6962db48e3cb05272089e5065"
+  },
+  "fungal_sites": {
+    "published_rows": 273,
+    "full_windows_recovered": 211,
+    "mapping_methods": {
+      "uniprot_secondary_accession": 2,
+      "unique_reference_gene": 1,
+      "direct_accession": 208
+    },
+    "released_distinct_train_positive_matches": 172,
+    "released_distinct_train_positives": 172,
+    "released_test_positive_row_matches": 177,
+    "released_test_positive_rows": 177,
+    "contradictory_test_windows_also_in_published_positives": 5,
+    "contradictory_test_windows": 5
+  },
+  "rice_sites": {
+    "published_rows": 638,
+    "full_windows_recovered": 497,
+    "mapping_methods": {
+      "direct_accession": 497
+    },
+    "released_distinct_positive_matches": 0
+  },
+  "scope": "The site tables establish matches to the released benchmark windows in the pinned references. The historical training inputs and original run records remain unresolved."
+}

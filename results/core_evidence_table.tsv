@@ -1,0 +1,10 @@
+method	subset	rows	positives	auroc	positives_detected_at_gt_0.5
+Training-label lookup	All published rows	354	177	0.977976	170
+Training-label lookup	Exact window match	255	170	0.976471	170
+Training-label lookup	No exact window match	99	7	0.5	0
+DeepKla web-server weights	All published rows	354	177	0.961968	172
+DeepKla web-server weights	Exact window match	255	170	0.983529	170
+DeepKla web-server weights	No exact window match	99	7	0.646739	2
+DeepKla GitHub weights	All published rows	354	177	0.708369	117
+DeepKla GitHub weights	Exact window match	255	170	0.695917	113
+DeepKla GitHub weights	No exact window match	99	7	0.693323	4

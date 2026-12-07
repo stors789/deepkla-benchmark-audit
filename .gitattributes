@@ -1,0 +1,3 @@
+# Preserve exact serialized bytes of golden CSV and TSV tables across platforms.
+results/*.csv -text whitespace=cr-at-eol
+results/*.tsv text eol=lf

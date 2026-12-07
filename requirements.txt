@@ -1,0 +1,16 @@
+# Pinned runtime verified on Python 3.13.11 (Linux x86_64).
+# Core Figure 1 and external lookup replay requires numpy, scikit-learn, and matplotlib.
+numpy==2.5.5
+scikit-learn==1.9.1
+matplotlib==3.11.2
+
+# Additional dependencies for full HDF5 checkpoint and site-table lineage replays.
+scipy==1.18.1
+h5py==3.16.0
+openpyxl==3.1.5
+
+# Historical splitter reference (do not install alongside Python 3.13):
+# DeepKla's original Keras 2.0.6/2.1.2 era used scikit-learn==0.20.4 class-wise KFold
+# inside StratifiedKFold. scripts/audit_datasets_and_splits.py implements that exact
+# reference algorithm in legacy_stratified_folds() so both splitter eras are verified
+# side-by-side within one modern Python runtime.

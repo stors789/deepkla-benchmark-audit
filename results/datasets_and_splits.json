@@ -1,0 +1,588 @@
+{
+  "schema": "deepkla_audit_datasets_and_splits_v1",
+  "sha256": {
+    "deep_train.fa": "2819fe14da1902dacd94f63725baf665ae4524be087886b78b81406dad1d9bd9",
+    "deep_test.fa": "da87956e4b3674fa49deb3fa3c9d7a19eaa620808fc661d470fbd9879e91d4b0",
+    "pcb_train.csv": "5a2f2f220c4761b963b9c4487573f4d6fad516d820ef29837c8553075fa05824",
+    "pcb_test.csv": "f37a441710fb7198c17a104585ac723aa76afd51ff21dc31224aacb89b855d21",
+    "deep_original.h5": "1b75a502b57b25d875232c7820f66dff33714890de5b2cfcfbadf3a7d2925103"
+  },
+  "cross_repo_identity": {
+    "train_exact_order_equal": true,
+    "test_exact_order_equal": true,
+    "train_multiset_equal": true,
+    "test_multiset_equal": true
+  },
+  "train_stats": {
+    "n_rows": 3487,
+    "n_pos": 1720,
+    "n_neg": 1767,
+    "n_unique_seq": 1839,
+    "n_unique_pos": 172,
+    "n_unique_neg": 1667,
+    "n_label_conflicts": 0,
+    "pos_repeat_histogram": {
+      "10": 172
+    },
+    "neg_repeat_histogram": {
+      "1": 1632,
+      "2": 6,
+      "3": 13,
+      "4": 6,
+      "6": 10
+    },
+    "lengths": {
+      "51": 3487
+    },
+    "alphabet": {
+      "A": 15678,
+      "C": 1258,
+      "D": 9510,
+      "E": 14343,
+      "F": 5352,
+      "G": 12135,
+      "H": 3672,
+      "I": 8995,
+      "K": 18669,
+      "L": 13396,
+      "M": 3117,
+      "N": 6682,
+      "P": 8576,
+      "Q": 6725,
+      "R": 10935,
+      "S": 12034,
+      "T": 10007,
+      "V": 11187,
+      "W": 1395,
+      "Y": 4171
+    },
+    "center_residue_idx25_1based26": {
+      "K": 3487
+    },
+    "padding_X_summary": {
+      "rows_containing_X": 0,
+      "rows_leading_X": 0,
+      "rows_trailing_X": 0,
+      "rows_internal_X_after_strip": 0
+    }
+  },
+  "test_stats": {
+    "n_rows": 354,
+    "n_pos": 177,
+    "n_neg": 177,
+    "n_unique_seq": 349,
+    "n_unique_pos": 177,
+    "n_unique_neg": 177,
+    "n_label_conflicts": 5,
+    "pos_repeat_histogram": {
+      "1": 177
+    },
+    "neg_repeat_histogram": {
+      "1": 177
+    },
+    "lengths": {
+      "51": 354
+    },
+    "alphabet": {
+      "A": 1537,
+      "C": 135,
+      "D": 934,
+      "E": 1327,
+      "F": 548,
+      "G": 1252,
+      "H": 373,
+      "I": 932,
+      "K": 1835,
+      "L": 1372,
+      "M": 314,
+      "N": 679,
+      "P": 898,
+      "Q": 715,
+      "R": 1133,
+      "S": 1263,
+      "T": 1045,
+      "V": 1187,
+      "W": 154,
+      "Y": 421
+    },
+    "center_residue_idx25_1based26": {
+      "K": 354
+    },
+    "padding_X_summary": {
+      "rows_containing_X": 0,
+      "rows_leading_X": 0,
+      "rows_trailing_X": 0,
+      "rows_internal_X_after_strip": 0
+    }
+  },
+  "test_internal_label_conflicts": {
+    "row_index_base": 0,
+    "overlap_window_row_groups": [
+      [
+        1,
+        315
+      ],
+      [
+        26,
+        208
+      ],
+      [
+        42,
+        179
+      ],
+      [
+        157,
+        327
+      ]
+    ],
+    "absent_window_row_groups": [
+      [
+        169,
+        263
+      ]
+    ]
+  },
+  "train_vs_test_overlap": {
+    "test_total": 354,
+    "exact_overlap_total": 255,
+    "exact_overlap_pos": 170,
+    "exact_overlap_neg": 85,
+    "unseen_total": 99,
+    "unseen_pos": 7,
+    "unseen_neg": 92,
+    "overlap_label_exact_match": 251,
+    "overlap_label_conflict": 4,
+    "unique_train_pos_in_test_pos": 170
+  },
+  "lookup_baseline": {
+    "all_354": {
+      "n": 354,
+      "n_pos": 177,
+      "n_neg": 177,
+      "auroc": 0.9779756774873121,
+      "average_precision": 0.9640136472398309,
+      "threshold_rule": "> 0.5",
+      "acc": 0.9689265536723164,
+      "f1": 0.9686609686609686,
+      "mcc": 0.9379878466754543,
+      "sn": 0.96045197740113,
+      "sp": 0.9774011299435028,
+      "confusion": {
+        "tp": 170,
+        "tn": 173,
+        "fp": 4,
+        "fn": 7
+      }
+    },
+    "overlap_255": {
+      "n": 255,
+      "n_pos": 170,
+      "n_neg": 85,
+      "auroc": 0.9764705882352941,
+      "average_precision": 0.9770114942528736,
+      "threshold_rule": "> 0.5",
+      "acc": 0.984313725490196,
+      "f1": 0.9883720930232558,
+      "mcc": 0.9649012813540153,
+      "sn": 1.0,
+      "sp": 0.9529411764705882,
+      "confusion": {
+        "tp": 170,
+        "tn": 81,
+        "fp": 4,
+        "fn": 0
+      }
+    },
+    "unseen_99": {
+      "n": 99,
+      "n_pos": 7,
+      "n_neg": 92,
+      "auroc": 0.5,
+      "average_precision": 0.0707070707070707,
+      "threshold_rule": "> 0.5",
+      "acc": 0.9292929292929293,
+      "f1": 0.0,
+      "mcc": 0.0,
+      "sn": 0.0,
+      "sp": 1.0,
+      "confusion": {
+        "tp": 0,
+        "tn": 92,
+        "fp": 0,
+        "fn": 7
+      }
+    },
+    "overlap_without_conflicting_labels": {
+      "n": 247,
+      "n_pos": 166,
+      "n_neg": 81,
+      "auroc": 1.0,
+      "average_precision": 1.0,
+      "threshold_rule": "> 0.5",
+      "acc": 1.0,
+      "f1": 1.0,
+      "mcc": 1.0,
+      "sn": 1.0,
+      "sp": 1.0,
+      "confusion": {
+        "tp": 166,
+        "tn": 81,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "absent_without_conflicting_labels": {
+      "n": 97,
+      "n_pos": 6,
+      "n_neg": 91,
+      "auroc": 0.5,
+      "average_precision": 0.061855670103092786,
+      "threshold_rule": "> 0.5",
+      "acc": 0.9381443298969072,
+      "f1": 0.0,
+      "mcc": 0.0,
+      "sn": 0.0,
+      "sp": 1.0,
+      "confusion": {
+        "tp": 0,
+        "tn": 91,
+        "fp": 0,
+        "fn": 6
+      }
+    },
+    "all_354_ties_positive": {
+      "n": 354,
+      "n_pos": 177,
+      "n_neg": 177,
+      "auroc": 0.9779756774873121,
+      "average_precision": 0.9640136472398309,
+      "threshold_rule": ">= 0.5",
+      "acc": 0.7288135593220338,
+      "f1": 0.7866666666666666,
+      "mcc": 0.5447047794019222,
+      "sn": 1.0,
+      "sp": 0.4576271186440678,
+      "confusion": {
+        "tp": 177,
+        "tn": 81,
+        "fp": 96,
+        "fn": 0
+      }
+    },
+    "all_354_absent_train_prior": {
+      "n": 354,
+      "n_pos": 177,
+      "n_neg": 177,
+      "auroc": 0.9779756774873121,
+      "average_precision": 0.9640136472398309,
+      "threshold_rule": "> 0.5",
+      "acc": 0.9689265536723164,
+      "f1": 0.9686609686609686,
+      "mcc": 0.9379878466754543,
+      "sn": 0.96045197740113,
+      "sp": 0.9774011299435028,
+      "confusion": {
+        "tp": 170,
+        "tn": 173,
+        "fp": 4,
+        "fn": 7
+      }
+    },
+    "all_354_absent_zero": {
+      "n": 354,
+      "n_pos": 177,
+      "n_neg": 177,
+      "auroc": 0.9689265536723164,
+      "average_precision": 0.9581466328982402,
+      "threshold_rule": "> 0.5",
+      "acc": 0.9689265536723164,
+      "f1": 0.9686609686609686,
+      "mcc": 0.9379878466754543,
+      "sn": 0.96045197740113,
+      "sp": 0.9774011299435028,
+      "confusion": {
+        "tp": 170,
+        "tn": 173,
+        "fp": 4,
+        "fn": 7
+      }
+    },
+    "train_prior": 0.4932606825351305
+  },
+  "deepkla_internal_split_replay": {
+    "seed113_80_20_split": {
+      "cut_index": 2789,
+      "n_train80": 2789,
+      "n_holdout20": 698,
+      "holdout20_pos_total": 351,
+      "holdout20_pos_copy_count_in_train80_histogram": {
+        "4": 18,
+        "5": 20,
+        "6": 48,
+        "7": 117,
+        "8": 106,
+        "9": 42
+      },
+      "holdout20_pos_with_4_to_9_train80_copies": 351,
+      "holdout20_pos_with_6_to_9_train80_copies": 313,
+      "holdout20_neg_exact_in_train80": 23
+    },
+    "seed7_5fold_on_first_80pct": [
+      {
+        "fold": 0,
+        "n_train": 2231,
+        "n_val": 558,
+        "val_pos_total": 274,
+        "val_pos_exact_in_fold_train": 274,
+        "val_pos_min_copies_in_fold_train": 3,
+        "val_neg_total": 284,
+        "val_neg_exact_in_fold_train": 19
+      },
+      {
+        "fold": 1,
+        "n_train": 2231,
+        "n_val": 558,
+        "val_pos_total": 274,
+        "val_pos_exact_in_fold_train": 274,
+        "val_pos_min_copies_in_fold_train": 3,
+        "val_neg_total": 284,
+        "val_neg_exact_in_fold_train": 25
+      },
+      {
+        "fold": 2,
+        "n_train": 2231,
+        "n_val": 558,
+        "val_pos_total": 274,
+        "val_pos_exact_in_fold_train": 274,
+        "val_pos_min_copies_in_fold_train": 1,
+        "val_neg_total": 284,
+        "val_neg_exact_in_fold_train": 15
+      },
+      {
+        "fold": 3,
+        "n_train": 2231,
+        "n_val": 558,
+        "val_pos_total": 274,
+        "val_pos_exact_in_fold_train": 274,
+        "val_pos_min_copies_in_fold_train": 2,
+        "val_neg_total": 284,
+        "val_neg_exact_in_fold_train": 15
+      },
+      {
+        "fold": 4,
+        "n_train": 2232,
+        "n_val": 557,
+        "val_pos_total": 273,
+        "val_pos_exact_in_fold_train": 273,
+        "val_pos_min_copies_in_fold_train": 2,
+        "val_neg_total": 284,
+        "val_neg_exact_in_fold_train": 28
+      }
+    ],
+    "modern_stratified_splitter_version": "1.9.1",
+    "sklearn_0_20_4_seed7_replay": [
+      {
+        "fold": 0,
+        "val_pos_total": 274,
+        "val_pos_exact_in_fold_train": 274,
+        "val_pos_min_copies_in_fold_train": 2
+      },
+      {
+        "fold": 1,
+        "val_pos_total": 274,
+        "val_pos_exact_in_fold_train": 274,
+        "val_pos_min_copies_in_fold_train": 2
+      },
+      {
+        "fold": 2,
+        "val_pos_total": 274,
+        "val_pos_exact_in_fold_train": 274,
+        "val_pos_min_copies_in_fold_train": 2
+      },
+      {
+        "fold": 3,
+        "val_pos_total": 274,
+        "val_pos_exact_in_fold_train": 274,
+        "val_pos_min_copies_in_fold_train": 3
+      },
+      {
+        "fold": 4,
+        "val_pos_total": 273,
+        "val_pos_exact_in_fold_train": 273,
+        "val_pos_min_copies_in_fold_train": 2
+      }
+    ]
+  },
+  "pcbert_internal_split_replay": {
+    "seed42_5fold_on_all_3487": [
+      {
+        "fold": 0,
+        "n_train": 2789,
+        "n_val": 698,
+        "val_pos_total": 348,
+        "val_pos_exact_in_fold_train": 348,
+        "val_pos_min_copies_in_fold_train": 3,
+        "val_neg_total": 350,
+        "val_neg_exact_in_fold_train": 23
+      },
+      {
+        "fold": 1,
+        "n_train": 2789,
+        "n_val": 698,
+        "val_pos_total": 357,
+        "val_pos_exact_in_fold_train": 357,
+        "val_pos_min_copies_in_fold_train": 5,
+        "val_neg_total": 341,
+        "val_neg_exact_in_fold_train": 25
+      },
+      {
+        "fold": 2,
+        "n_train": 2790,
+        "n_val": 697,
+        "val_pos_total": 332,
+        "val_pos_exact_in_fold_train": 332,
+        "val_pos_min_copies_in_fold_train": 4,
+        "val_neg_total": 365,
+        "val_neg_exact_in_fold_train": 21
+      },
+      {
+        "fold": 3,
+        "n_train": 2790,
+        "n_val": 697,
+        "val_pos_total": 337,
+        "val_pos_exact_in_fold_train": 337,
+        "val_pos_min_copies_in_fold_train": 5,
+        "val_neg_total": 360,
+        "val_neg_exact_in_fold_train": 32
+      },
+      {
+        "fold": 4,
+        "n_train": 2790,
+        "n_val": 697,
+        "val_pos_total": 346,
+        "val_pos_exact_in_fold_train": 346,
+        "val_pos_min_copies_in_fold_train": 3,
+        "val_neg_total": 351,
+        "val_neg_exact_in_fold_train": 32
+      }
+    ],
+    "table1_threshold_metric_check": [
+      {
+        "fold": "Fold 1",
+        "pos": 348,
+        "neg": 350,
+        "confusion": {
+          "tp": 348,
+          "fn": 0,
+          "tn": 340,
+          "fp": 10
+        },
+        "four_decimal_matches": {
+          "ACC": true,
+          "Rec": true,
+          "Pre": true,
+          "MCC": true,
+          "F1": true,
+          "SP": true
+        }
+      },
+      {
+        "fold": "Fold 2",
+        "pos": 357,
+        "neg": 341,
+        "confusion": {
+          "tp": 354,
+          "fn": 3,
+          "tn": 329,
+          "fp": 12
+        },
+        "four_decimal_matches": {
+          "ACC": true,
+          "Rec": true,
+          "Pre": true,
+          "MCC": true,
+          "F1": true,
+          "SP": true
+        }
+      },
+      {
+        "fold": "Fold 3",
+        "pos": 332,
+        "neg": 365,
+        "confusion": {
+          "tp": 332,
+          "fn": 0,
+          "tn": 356,
+          "fp": 9
+        },
+        "four_decimal_matches": {
+          "ACC": true,
+          "Rec": true,
+          "Pre": true,
+          "MCC": true,
+          "F1": true,
+          "SP": true
+        }
+      },
+      {
+        "fold": "Fold 4",
+        "pos": 337,
+        "neg": 360,
+        "confusion": {
+          "tp": 337,
+          "fn": 0,
+          "tn": 350,
+          "fp": 10
+        },
+        "four_decimal_matches": {
+          "ACC": true,
+          "Rec": true,
+          "Pre": true,
+          "MCC": true,
+          "F1": true,
+          "SP": true
+        }
+      },
+      {
+        "fold": "Fold 5",
+        "pos": 346,
+        "neg": 351,
+        "confusion": {
+          "tp": 346,
+          "fn": 0,
+          "tn": 338,
+          "fp": 13
+        },
+        "four_decimal_matches": {
+          "ACC": true,
+          "Rec": true,
+          "Pre": true,
+          "MCC": true,
+          "F1": true,
+          "SP": true
+        }
+      }
+    ],
+    "input_scope": "The threshold metric check uses the released block-ordered labels with the seed-42 split. The released train.csv sequences and feature CSVs independently establish public release lineage. The notebook's data/upTrain.fasta, scaler_model.pkl and historical fit inputs remain unverified.",
+    "released_feature_receipt": {
+      "files": {
+        "train": {
+          "git_blob": "bed5595eae36e54c1e1e8f360c592d0a0a67239a",
+          "sha256": "dc1f19a95bf420804203ab2db1010e15cb925f1bb050b5cdd4066a23c15a942b"
+        },
+        "test": {
+          "git_blob": "cbb429c1fdae5d8bb3406b0daff45c07efbc7de6",
+          "sha256": "1f40f209bdf55b6edbc663785271d17e9ea637207dbd0e46ce6c25fc46b17738"
+        }
+      },
+      "train_distinct_positive_vectors": 172,
+      "train_positive_repeat_histogram": {
+        "10": 172
+      },
+      "train_distinct_negative_vectors": 1667,
+      "test_total_rows": 354,
+      "test_rows_with_exact_training_feature_match": 255,
+      "exact_feature_test_positive_matches": 170
+    }
+  }
+}

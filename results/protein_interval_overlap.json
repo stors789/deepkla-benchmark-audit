@@ -1,0 +1,51 @@
+{
+  "schema": "deepkla_audit_protein_interval_overlap_v1",
+  "reference": "UniProt UP000001798 pinned proteome (release 2026_04)",
+  "reference_protein_counts": {
+    "training": 180,
+    "test": 158,
+    "test_also_in_training": 158,
+    "training_positive": 148,
+    "test_positive": 148,
+    "test_positive_also_in_training_positive": 148,
+    "residual_test": 67
+  },
+  "absent_window_counts": {
+    "positive": 7,
+    "negative": 92
+  },
+  "absent_window_rows_with_reference_match": 99,
+  "absent_window_rows_sharing_reference_protein": 99,
+  "absent_window_rows_with_overlapping_interval": {
+    "positive": 7,
+    "negative": 92
+  },
+  "reference_placements_of_distinct_absent_windows": 124,
+  "overlapping_reference_placements": 124,
+  "absent_window_rows_overlapping_at_every_placement": 99,
+  "largest_nearest_training_center_gap": 34,
+  "shared_interval_lengths_by_label": {
+    "positive": {
+      "rows_with_unique_reference_protein": 7,
+      "rows_overlapping_at_every_placement": 7,
+      "shared_residue_min": 32,
+      "shared_residue_median": 35,
+      "shared_residue_max": 39
+    },
+    "negative": {
+      "rows_with_unique_reference_protein": 74,
+      "rows_overlapping_at_every_placement": 92,
+      "shared_residue_min": 17,
+      "shared_residue_median": 37.0,
+      "shared_residue_max": 50
+    }
+  },
+  "raw_server_scores": {
+    "auroc": 0.9619681445306266,
+    "average_precision": 0.9456285396385052
+  },
+  "server_displayed_percent_to_2_decimals": {
+    "auroc": 0.9617766286826902,
+    "average_precision": 0.9444123181394214
+  }
+}

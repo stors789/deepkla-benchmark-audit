@@ -1,0 +1,22 @@
+# Transient downloaded upstream files (fetched locally, never tracked)
+/data/raw/
+/replay_out/
+
+# Python bytecode and local environment directories
+__pycache__/
+*.py[od]
+*$py.class
+.env*
+logs/
+
+# Third-party archives, models, spreadsheets, and documents
+*.gz
+*.h5
+*.rar
+*.zip
+*.xlsx
+*.docx
+*.xml
+*.pdf
+!results/core_evidence_figure.pdf
+!results/imeta_graphical_toc.pdf
