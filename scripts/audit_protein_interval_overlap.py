@@ -94,6 +94,11 @@ def main() -> None:
     train = fasta_rows(sources / "deep_train.fa")
     test = fasta_rows(sources / "deep_test.fa")
     train_windows = {seq for seq, _ in train}
+    train_label_sets: dict[str, set[int]] = defaultdict(set)
+    for seq, label in train:
+        train_label_sets[seq].add(label)
+    assert all(len(v) == 1 for v in train_label_sets.values())
+    train_label_by_window = {seq: next(iter(v)) for seq, v in train_label_sets.items()}
     test_windows = {seq for seq, _ in test}
     train_positive = {seq for seq, label in train if label == 1}
     test_positive = {seq for seq, label in test if label == 1}
@@ -119,11 +124,13 @@ def main() -> None:
     protein_train_positive = set()
     protein_test_positive = set()
     placement_rows: list[dict[str, object]] = []
+    residual_positive_nearest_train: list[dict[str, object]] = []
 
     for accession, protein in reference_proteins(sources / "proteomes/UP000001798_botrytis.fasta.gz"):
         uniprot_acc = accession.split("|")[1] if "|" in accession else accession
         matches = list(center_matches(protein, union))
         train_centers = [i for window, i in matches if window in train_windows]
+        train_window_at_center = {i: window for window, i in matches if window in train_windows}
         if train_centers:
             protein_train.add(accession)
         if any(window in test_windows for window, _ in matches):
@@ -183,6 +190,20 @@ def main() -> None:
                     "center_distance_aa": "" if gap is None else gap,
                     "shared_residues_aa": shared,
                 })
+                if any(lbl == 1 for _, lbl in paired_rows):
+                    nearest_labels = [
+                        train_label_by_window[train_window_at_center[tc]] for tc in tied_centers
+                    ]
+                    residual_positive_nearest_train.append({
+                        "test_row_idx_0based": [idx for idx, _ in paired_rows],
+                        "released_labels": [lbl for _, lbl in paired_rows],
+                        "uniprot_accession": uniprot_acc,
+                        "test_center_k_1based": test_center_1,
+                        "nearest_train_intervals_1based": [f"{tc - 24}-{tc + 26}" for tc in tied_centers],
+                        "nearest_train_released_labels": nearest_labels,
+                        "center_distance_aa": gap,
+                        "shared_residues_aa": shared,
+                    })
 
     with args.scores_csv.open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -210,6 +231,7 @@ def main() -> None:
             "shared_residue_max": max(lengths, default=None),
         }
 
+    residual_positive_nearest_train.sort(key=lambda r: (r["test_row_idx_0based"][0], str(r["uniprot_accession"])))
     result = {
         "schema": "deepkla_audit_protein_interval_overlap_v1",
         "reference": "UniProt UP000001798 pinned proteome (release 2026_04)",
@@ -237,6 +259,18 @@ def main() -> None:
         ),
         "largest_nearest_training_center_gap": max(nearest_center_gaps, default=None),
         "shared_interval_lengths_by_label": label_ranges,
+        "residual_positive_nearest_train_summary": {
+            "count": len(residual_positive_nearest_train),
+            "all_nearest_train_released_label_negative": all(
+                lbl == 0
+                for item in residual_positive_nearest_train
+                for lbl in item["nearest_train_released_labels"]
+            ),
+            "shared_residues_aa_sorted": sorted(
+                int(item["shared_residues_aa"]) for item in residual_positive_nearest_train
+            ),
+            "placements": residual_positive_nearest_train,
+        },
         "raw_server_scores": score_metrics(raw),
         "server_displayed_percent_to_2_decimals": score_metrics(displayed),
     }

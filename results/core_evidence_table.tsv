@@ -1,10 +1,10 @@
-method	subset	rows	positives	auroc	positives_detected_at_gt_0.5
-Training-label lookup	All published rows	354	177	0.977976	170
-Training-label lookup	Exact window match	255	170	0.976471	170
-Training-label lookup	No exact window match	99	7	0.5	0
-DeepKla web-server weights	All published rows	354	177	0.961968	172
-DeepKla web-server weights	Exact window match	255	170	0.983529	170
-DeepKla web-server weights	No exact window match	99	7	0.646739	2
-DeepKla GitHub weights	All published rows	354	177	0.708369	117
-DeepKla GitHub weights	Exact window match	255	170	0.695917	113
-DeepKla GitHub weights	No exact window match	99	7	0.693323	4
+method	subset	rows	positives	auroc	auroc_ci95_low	auroc_ci95_high	bootstrap_draws	bootstrap_seed	interval_type	positives_detected_at_gt_0.5
+Training-label lookup	All published rows	354	177	0.977976	0.963181	0.990041	10000	20261203	stratified_bootstrap_95pct	170
+Training-label lookup	Exact window match	255	170	0.976471	0.952941	0.994118	10000	20261203	stratified_bootstrap_95pct	170
+Training-label lookup	No exact window match	99	7	0.500000	0.500000	0.500000	10000	20261203	fixed_by_construction	0
+DeepKla web-server weights	All published rows	354	177	0.961968	0.938890	0.982110	10000	20261203	stratified_bootstrap_95pct	172
+DeepKla web-server weights	Exact window match	255	170	0.983529	0.963322	0.998754	10000	20261203	stratified_bootstrap_95pct	170
+DeepKla web-server weights	No exact window match	99	7	0.646739	0.431658	0.829193	10000	20261203	stratified_bootstrap_95pct	2
+DeepKla GitHub weights	All published rows	354	177	0.708369	0.652556	0.762330	10000	20261203	stratified_bootstrap_95pct	117
+DeepKla GitHub weights	Exact window match	255	170	0.695917	0.624394	0.764778	10000	20261203	stratified_bootstrap_95pct	113
+DeepKla GitHub weights	No exact window match	99	7	0.693323	0.532609	0.847069	10000	20261203	stratified_bootstrap_95pct	4

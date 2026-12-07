@@ -19,6 +19,8 @@ This repository audits the publicly distributed sequence files, split logic, rel
 
 Historical DeepKla commit check: in `linDing-group/DeepKla`, both `DeepKla/data/upTrain.fa` and `DeepKla/data/fungiForTest.fa` are added in commit `f7ea286443c2a150c41ea0f361b6976d7c3407d8` (Git commit timestamp `2021-12-11T08:34:42Z`, 26 days before the published received date `2022-01-06`) and remain byte-identical at `d9f0f5ef987c` (`2022-01-22T20:19:54Z`) and inside the historical web-server archive `data.rar`. Separately, the repository checkpoint `DeepKla/predict/51bp_rusuan.h5` is added in `f7ea286443c2` and remains byte-identical at `d9f0f5ef987c`; the historical web-server archive `code.rar` distributes the distinct checkpoint `51bp_rusuan_test.h5` (while `data.rar` contains only the two FASTA files).
 
+Upstream training-script comparison (`SEL_CNN_BiGRU_Attention.py`): direct diff of the pinned GitHub script (`d9f0f5ef987c`, SHA-256 `61d0a9e65895bbcb0c9e7941ae48a1c33b9b8c3d3b413b8850e64e101c4f6ffc`, 365 lines) and the archived web-server copy inside `code.rar` (SHA-256 `f15cd4618f7004fd81de994ff7118d6499bac0fc01b76e66063e775acd682149`, 366 lines) shows both shuffle all 3,487 rows with `numpy.random.seed(113)` and split 80/20 (`test_split=0.2`, L306) into a 2,789-row `X_train` pool and a 698-row `X_test` array that is only padded (L308) and shape-printed (L310), never fitted or evaluated. Within the 2,789-row pool, `model.fit` (L332) passes `EarlyStopping(monitor='val_loss', ...)` (L326–L329) as its only callback. Only three lines differ between the two copies: L3 (`import cPickle` vs `import pickle as cPickle`), L283 (`model_save = '51bp_rusuan.h5'` vs `model_save = '51bp_rusuan_test.h5'`), and L335 (absent on GitHub, which retains only commented `#model.save_weights(model_save,overwrite=True)` at L334 with no active save call, versus active `model.save(model_save)` inside the fold loop at L335 in `code.rar`). Historical script invocation and checkpoint provenance are not inferred.
+
 Additional external references audited in [data/MANIFEST.sha256](data/MANIFEST.sha256):
 - UniProt release `2026_04` (2026-11-04) reference proteomes: *Botrytis cinerea* B05.10 (`UP000001798`) and *Oryza sativa* subsp. *japonica* (`UP000059680`), plus retired accession records `A0A384J5P0` and `A0A384JSE7`.
 - Published fungal site table (Gao et al., 2020; DOI: `10.3389/fmicb.2020.594743`): PMC Open Access S3 `Table_1.XLSX`.
@@ -45,7 +47,7 @@ Why dependency versions matter here:
 
 ## Quick start: clean-directory fetch, verify, replay, and figure redraw
 
-Checked-in golden tables and figures reside in `results/`. Generated replay files are written to a separate directory (`replay_out/`) so comparisons test a genuine fresh replay without modifying tracked files.
+Checked-in golden tables and figures are in `results/`. Generated replay files are written to a separate directory (`replay_out/`) so comparisons test a genuine fresh replay without modifying tracked files.
 
 Run from the root of a clean extraction:
 
@@ -69,7 +71,7 @@ cmp results/core_evidence_table.tsv replay_out/core_evidence_table.tsv
 cmp results/pcbertkla_external_fold_lookup.tsv replay_out/pcbertkla_external_fold_lookup.tsv
 ```
 
-Expected exit status for both `cmp` commands is `0` with no output. `replay_out/` will contain `core_evidence_table.tsv`, `pcbertkla_external_fold_lookup.tsv`, `core_evidence_figure.png` (`180 x 64` mm, 600 dpi), `core_evidence_figure.pdf`, `imeta_graphical_toc.png` (`50 x 60` mm, 600 dpi), and `imeta_graphical_toc.pdf`.
+Expected exit status for both `cmp` commands is `0` with no output. `replay_out/` will contain `core_evidence_table.tsv`, `pcbertkla_external_fold_lookup.tsv`, `core_evidence_figure.png` (`180 x 68` mm, 600 dpi), `core_evidence_figure.pdf`, `imeta_graphical_toc.png` (`50 x 60` mm, 600 dpi), and `imeta_graphical_toc.pdf`.
 
 ## Full six-script upstream audit replay (zero manual inputs)
 
@@ -119,24 +121,24 @@ Remove `data/raw/` when finished if you do not wish to retain transient third-pa
 
 ## Table S1 parity
 
-The 11-row Table S1 inventory in [docs/Supplementary_Note.md](docs/Supplementary_Note.md) matches row-for-row the Table S1 included in the accompanying submission `Supplementary Information` (`.md` and `.docx`), covering `data/MANIFEST.sha256`, the eight previously tracked primary result files (noting that Figure 1b plots AUROC only), `results/training_positive_site_lineage_172.tsv`, and `results/residual_test_window_placements_124.tsv`.
+The 11-row Table S1 inventory in [docs/Supplementary_Note.md](docs/Supplementary_Note.md) matches row-for-row the Table S1 included in the accompanying submission `Supplementary Information` (`.md` and `.docx`), covering `data/MANIFEST.sha256`, the eight previously tracked primary result files (noting that Figure 1b plots stratified AUROC with 95% class-stratified bootstrap confidence intervals), `results/training_positive_site_lineage_172.tsv`, and `results/residual_test_window_placements_124.tsv`.
 
 ## Repository contents
 
 ### Entrypoints (`scripts/`)
 1. `scripts/fetch_figure_inputs.py` — Downloads and SHA-256-verifies pinned upstream inputs (`--group figure`, `github`, or `all`).
-2. `scripts/render_core_evidence.py` — Recomputes `core_evidence_table.tsv` and `pcbertkla_external_fold_lookup.tsv` and renders Figure 1 (`180 x 64` mm, PNG/PDF) and the graphical TOC (`50 x 60` mm, PNG/PDF).
-3. `scripts/audit_datasets_and_splits.py` — Verifies DeepKla/PCBert-Kla row identity, duplicate histograms, train–test exact overlap, lookup baselines, modern and legacy (`0.20.4`) stratified CV splits, and PCBert-Kla Table 1 threshold metrics and feature blobs.
-4. `scripts/audit_native_checkpoints.py` — NumPy operator reconstruction of the GitHub and web-server HDF5 checkpoints, stratified bootstrap CIs, label-conflict exclusion checks, two-decimal rounding sensitivity, and fold-4 singleton-negative checks.
+2. `scripts/render_core_evidence.py` — Recomputes `core_evidence_table.tsv` (including 10,000-draw class-stratified bootstrap 95% CIs, seed `20261203`, and degenerate `fixed_by_construction` residual lookup interval) and `pcbertkla_external_fold_lookup.tsv`, and renders Figure 1 (`180 x 68` mm, PNG/PDF) and the graphical TOC (`50 x 60` mm, PNG/PDF, single-space Arial spans via unhinted FreeType advances).
+3. `scripts/audit_datasets_and_splits.py` — Verifies DeepKla/PCBert-Kla row identity, duplicate histograms, train–test exact overlap, lookup baselines, unused `X_test` 698-row partition overlap check, modern and legacy (`0.20.4`) stratified CV splits, and PCBert-Kla Table 1 threshold metrics and feature blobs.
+4. `scripts/audit_native_checkpoints.py` — NumPy operator reconstruction of the GitHub and web-server HDF5 checkpoints, stratified bootstrap CIs, three-way discordant test label sensitivity (point estimates), two-decimal rounding sensitivity, and fold-4 singleton-negative checks.
 5. `scripts/audit_proteome_provenance.py` — Exact 51-aa and fallback mapping of all unique training and test windows against UniProt `2026_04` rice (`UP000059680`) and *B. cinerea* (`UP000001798`) proteomes.
 6. `scripts/audit_disclosures_and_citations.py` — Disclosure separation, downstream repository byte/multiset/prediction verification, PCBert-Kla Figure 4 vs Table 2 reconciliation, and 88-work OpenAlex citation classification.
-7. `scripts/audit_protein_interval_overlap.py` — Reference-protein overlap and residue-sharing check across all 124 placements of the 98 distinct residual test windows on `UP000001798` (emitting both `protein_interval_overlap.json` and `residual_test_window_placements_124.tsv`), plus exact raw/displayed score metric check.
+7. `scripts/audit_protein_interval_overlap.py` — Reference-protein overlap and residue-sharing check across all 124 placements of the 98 distinct residual test windows on `UP000001798` (emitting `protein_interval_overlap.json`, including nearest training-window released labels for the seven residual positives, and `residual_test_window_placements_124.tsv`), plus exact raw/displayed score metric check.
 8. `scripts/audit_primary_site_lineage.py` — Direct accession, UniProt secondary accession (`A0A384J5P0`, `A0A384JSE7`), and unique reference-gene reconciliation against published fungal (Gao et al., 2020) and rice (Meng et al., 2021) site tables (emitting both `primary_site_lineage.json` and `training_positive_site_lineage_172.tsv`).
 
 ### Tracked golden outputs (`results/`)
-- `core_evidence_figure.png`, `core_evidence_figure.pdf` — Figure 1 (`180 x 64` mm double-column; PNG at 600 dpi; TrueType Arial embedded in PDF).
+- `core_evidence_figure.png`, `core_evidence_figure.pdf` — Figure 1 (`180 x 68` mm double-column; PNG at 600 dpi; TrueType Arial embedded in PDF).
 - `imeta_graphical_toc.png`, `imeta_graphical_toc.pdf` — Graphical table of contents (`50 x 60` mm; provenance strip and same-protein 51-aa overlap schematic; PNG at 600 dpi; TrueType Arial embedded in PDF).
-- `core_evidence_table.tsv` — Stratified AUROC plotted in Figure 1b, plus positive detection counts at scores > 0.5.
+- `core_evidence_table.tsv` — Stratified AUROC and 95% class-stratified bootstrap confidence intervals (10,000 draws, seed `20261203`; `fixed_by_construction` for constant `0.5` residual lookup) plotted in Figure 1b, plus positive detection counts at scores > 0.5.
 - `pcbertkla_external_fold_lookup.tsv` — Per-fold external test overlap and training-label lookup AUROC across the five `KFold(n_splits=5, shuffle=True, random_state=42)` subsets.
 - `training_positive_site_lineage_172.tsv` — Per-window reconciliation of all 172 unique positive 51-aa windows in `upTrain.fa` to Gao et al. (2020) Table 1 physical rows, accessions, resolved UniProt `UP000001798` coordinates, mapping modes, and presence in `fungiForTest.fa`.
 - `residual_test_window_placements_124.tsv` — All 124 distinct-window reference placements (98 unique windows, 99 test rows, 67 `UP000001798` proteins) with aligned duplicate row/label vectors, 1-based inclusive window intervals, nearest same-protein training intervals, tied equidistant intervals, center distances, and shared residue counts.
@@ -153,12 +155,12 @@ The 11-row Table S1 inventory in [docs/Supplementary_Note.md](docs/Supplementary
 - `CHECKSUMS.sha256` — SHA-256 ledger for all tracked golden files in `results/`.
 
 ### Documentation (`docs/`)
-- [docs/Supplementary_Note.md](docs/Supplementary_Note.md) — Secondary technical specifications covering stratified splitter-version sensitivity, NumPy operator reconstruction, rounding precision, TSV coordinate/tie rules, and Table S1.
+- [docs/Supplementary_Note.md](docs/Supplementary_Note.md) — Supplementary Notes S1–S4 covering upstream training-script comparison and splitter sensitivity, operator reconstruction and discordant-label sensitivity, rounding precision, row-level table conventions, and Table S1.
 
 ## Redistribution policy
 
-This release tree (`v1.0.1`) and its exported clean source archives contain original audit scripts, derived summary tables, index-linked per-row checkpoint probabilities (`row_idx`, `true_label`, overlap flags, and scores without raw sequence columns), derived unique-window/coordinate mapping tables, SHA-256 manifests, and figures authored by us. In this release and its exported snapshots, third-party publisher PDFs, article XMLs, supplementary spreadsheets, raw FASTA/CSV datasets, `.rar` archives, and `.h5` model weight files are excluded so upstream datasets are fetched transiently against `data/MANIFEST.sha256` rather than redistributed as lossless row-ordered raw files. (The already published immutable `v1.0.0` parent commit in Git history is preserved without rewriting and retains its prior files.)
+This release tree (`v1.0.2`) and its exported clean source archives contain original audit scripts, derived summary tables, index-linked per-row checkpoint probabilities (`row_idx`, `true_label`, overlap flags, and scores without raw sequence columns), derived unique-window/coordinate mapping tables, SHA-256 manifests, and figures authored by us. In this release and its exported snapshots, third-party publisher PDFs, article XMLs, supplementary spreadsheets, raw FASTA/CSV datasets, `.rar` archives, and `.h5` model weight files are excluded so upstream datasets are fetched transiently against `data/MANIFEST.sha256` rather than redistributed as lossless row-ordered raw files. (Prior published `v1.0.0` and `v1.0.1` commits in Git history are preserved without rewriting.)
 
 ## Citation and license
 
-Released under the [MIT License](LICENSE) (Copyright (c) 2026 Zihao Peng and Zhuoye Li). Canonical repository URL: https://github.com/stors789/deepkla-benchmark-audit (release `v1.0.1`).
+Released under the [MIT License](LICENSE) (Copyright (c) 2026 Zihao Peng and Zhuoye Li). Canonical repository URL: https://github.com/stors789/deepkla-benchmark-audit (release `v1.0.2`).

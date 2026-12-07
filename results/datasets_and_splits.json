@@ -314,6 +314,7 @@
       "cut_index": 2789,
       "n_train80": 2789,
       "n_holdout20": 698,
+      "x_test_script_usage": "In both pinned SEL_CNN_BiGRU_Attention.py copies (GitHub d9f0f5ef987c and web-server code.rar), the 698-row X_test slice is only padded (L308) and shape-printed (L310); it is not passed to model fitting or evaluation. The 351 positive copy counts below are a partition overlap check.",
       "holdout20_pos_total": 351,
       "holdout20_pos_copy_count_in_train80_histogram": {
         "4": 18,

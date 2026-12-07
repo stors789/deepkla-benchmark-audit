@@ -12,14 +12,19 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.font_manager as fm
+from matplotlib.ft2font import FT2Font, Kerning, LoadFlags
+from matplotlib.lines import Line2D
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
+import numpy as np
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import KFold
 
 from audit_datasets_and_splits import parse_deepkla_fasta, parse_pcbert_csv
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+BOOTSTRAP_DRAWS = 10000
+BOOTSTRAP_SEED = 20261203
 MM_TO_IN = 1.0 / 25.4
 TEAL = "#18576b"
 TEAL_LIGHT = "#d6e5ea"
@@ -70,6 +75,30 @@ def configure_arial_fonts() -> None:
     })
 
 
+def stratified_bootstrap_auroc_ci95(
+    y: list[int],
+    scores: list[float],
+    *,
+    n_boot: int = BOOTSTRAP_DRAWS,
+    seed: int = BOOTSTRAP_SEED,
+) -> tuple[float, float, float]:
+    """Return (auroc, ci95_low, ci95_high) using class-stratified bootstrap."""
+    y_arr = np.asarray(y, dtype=np.int64)
+    s_arr = np.asarray(scores, dtype=np.float64)
+    auc = float(roc_auc_score(y_arr, s_arr))
+    rng = np.random.default_rng(seed)
+    pos_idx = np.flatnonzero(y_arr == 1)
+    neg_idx = np.flatnonzero(y_arr == 0)
+    aucs = np.empty(n_boot, dtype=np.float64)
+    for b in range(n_boot):
+        sp_b = s_arr[rng.choice(pos_idx, size=len(pos_idx), replace=True)]
+        sn_b = np.sort(s_arr[rng.choice(neg_idx, size=len(neg_idx), replace=True)])
+        below = np.searchsorted(sn_b, sp_b, side="left")
+        at_or_below = np.searchsorted(sn_b, sp_b, side="right")
+        aucs[b] = (below.sum() + at_or_below.sum()) / (2 * len(sp_b) * len(sn_b))
+    return auc, float(np.quantile(aucs, 0.025)), float(np.quantile(aucs, 0.975))
+
+
 def draw_figure1(
     out: Path,
     exact: list[int],
@@ -79,7 +108,7 @@ def draw_figure1(
     table: list[dict[str, object]],
     panel_names: tuple[str, str, str],
 ) -> None:
-    """Render double-column (180 mm) journal Figure 1 without slide titles or baked-in prose."""
+    """Render double-column (180 mm) journal Figure 1 with 95% stratified bootstrap CIs."""
     exact_counts = [sum(labels[i] == c for i in exact) for c in (1, 0)]
     residual_counts = [sum(labels[i] == c for i in residual) for c in (1, 0)]
     total_counts = [sum(labels[i] == c for i in range(len(labels))) for c in (1, 0)]
@@ -87,10 +116,10 @@ def draw_figure1(
     fig, (ax1, ax2) = plt.subplots(
         1,
         2,
-        figsize=(180 * MM_TO_IN, 64 * MM_TO_IN),
-        gridspec_kw={"width_ratios": [1.0, 1.48]},
+        figsize=(180 * MM_TO_IN, 68 * MM_TO_IN),
+        gridspec_kw={"width_ratios": [0.88, 1.62]},
     )
-    fig.subplots_adjust(left=0.095, right=0.975, bottom=0.185, top=0.775, wspace=0.47)
+    fig.subplots_adjust(left=0.092, right=0.978, bottom=0.175, top=0.735, wspace=0.44)
 
     # Panel a: stacked exact vs residual test rows by released label.
     y_pos = [1.0, 0.0]
@@ -120,10 +149,10 @@ def draw_figure1(
     ax1.tick_params(axis="x", labelsize=6.2, pad=2.5)
     ax1.tick_params(axis="y", pad=4)
     ax1.set_xlabel("Test rows", fontsize=7.0, labelpad=3.5)
-    ax1.set_title("Exact window overlap with training", fontsize=7.0, loc="left", pad=15.0)
+    ax1.set_title("Exact window overlap with training", fontsize=7.0, loc="left", pad=22.0)
     ax1.legend(
         loc="lower left",
-        bbox_to_anchor=(-0.01, 1.00),
+        bbox_to_anchor=(-0.01, 1.04),
         ncol=2,
         frameon=False,
         fontsize=6.0,
@@ -132,77 +161,124 @@ def draw_figure1(
         columnspacing=1.2,
     )
     ax1.spines[["top", "right"]].set_visible(False)
-    ax1.text(-0.24, 1.155, "a", transform=ax1.transAxes, fontsize=8.0, fontweight="bold", va="bottom", ha="left")
+    ax1.text(-0.27, 1.21, "a", transform=ax1.transAxes, fontsize=8.0, fontweight="bold", va="bottom", ha="left")
 
-    # Panel b: stratified exact-match vs residual AUROC dumbbell plot.
-    stratum_labels = (
-        f"Exact match ({len(exact)} rows, {exact_counts[0]} pos.)",
-        f"Residual ({len(residual)} rows, {residual_counts[0]} pos.)",
-    )
+    # Panel b: stratified exact-match vs residual AUROC with 95% class-stratified bootstrap CIs.
+    row_lookup = {(str(r["method"]), str(r["subset"])): r for r in table}
     ax2.axvline(0.5, color=RULE, linestyle=":", linewidth=0.8, zorder=0)
-    for row_y in (0, 1, 2):
-        ax2.axhline(row_y, color="#eef2f6", linewidth=0.55, zorder=0)
 
+    cap_h = 0.055
     for i, name in enumerate(methods):
-        exact_auc, res_auc = (
-            float(r["auroc"]) for r in table if r["method"] == name and r["subset"] != panel_names[0]
-        )
-        y = float(len(methods) - i - 1)
-        near_tied = abs(exact_auc - res_auc) < 0.025
-        y_exact = y + (0.095 if near_tied else 0.0)
-        y_res = y - (0.095 if near_tied else 0.0)
+        r_ex = row_lookup[(name, panel_names[1])]
+        r_re = row_lookup[(name, panel_names[2])]
+        exact_auc = float(r_ex["auroc"])
+        exact_lo = float(r_ex["auroc_ci95_low"])
+        exact_hi = float(r_ex["auroc_ci95_high"])
+        res_auc = float(r_re["auroc"])
+        res_lo = float(r_re["auroc_ci95_low"])
+        res_hi = float(r_re["auroc_ci95_high"])
+        is_fixed_res = str(r_re["interval_type"]) == "fixed_by_construction"
 
-        ax2.plot([res_auc, exact_auc], [y_res, y_exact], color="#7b8794", linewidth=1.05, zorder=2)
+        y = float(len(methods) - i - 1)
+        cis_overlap = max(exact_lo, res_lo) <= min(exact_hi, res_hi)
+        y_exact = y + (0.145 if cis_overlap else 0.0)
+        y_res = y - (0.145 if cis_overlap else 0.0)
+
+        # Subtle connector linking paired exact-match and residual point estimates.
+        ax2.plot([res_auc, exact_auc], [y_res, y_exact], color="#cbd2d9", linewidth=0.85, zorder=1)
+
+        # Exact-match 95% bootstrap interval + filled circle marker.
+        ax2.plot([exact_lo, exact_hi], [y_exact, y_exact], color=TEAL, linewidth=1.25, zorder=2.5)
+        ax2.plot([exact_lo, exact_lo], [y_exact - cap_h, y_exact + cap_h], color=TEAL, linewidth=0.95, zorder=2.5)
+        ax2.plot([exact_hi, exact_hi], [y_exact - cap_h, y_exact + cap_h], color=TEAL, linewidth=0.95, zorder=2.5)
         ax2.scatter(
             exact_auc, y_exact, color=TEAL, edgecolor="white", linewidth=0.45,
-            marker="o", s=28, zorder=3, label=stratum_labels[0] if i == 0 else None,
+            marker="o", s=28, zorder=3.5,
         )
-        ax2.scatter(
-            res_auc, y_res, color=SIENNA, edgecolor="white", linewidth=0.45,
-            marker="s", s=24, zorder=3, label=stratum_labels[1] if i == 0 else None,
-        )
-        if near_tied:
-            ax2.annotate(
-                f"{exact_auc:.3f}", (exact_auc, y_exact), xytext=(0, 5.8),
-                textcoords="offset points", ha="center", va="bottom", color=TEAL, fontsize=6.0,
+
+        # Residual 95% bootstrap interval + marker (open square for fixed 0.500 lookup by construction).
+        if is_fixed_res:
+            ax2.scatter(
+                res_auc, y_res, facecolor="white", edgecolor=SIENNA, linewidth=1.2,
+                marker="s", s=26, zorder=4.0,
             )
             ax2.annotate(
-                f"{res_auc:.3f}", (res_auc, y_res), xytext=(0, -6.2),
-                textcoords="offset points", ha="center", va="top", color=SIENNA_DARK, fontsize=6.0,
+                f"{res_auc:.3f} (fixed)", (res_auc, y_res), xytext=(-5.2, 0),
+                textcoords="offset points", ha="right", va="center", color=SIENNA_DARK, fontsize=5.8,
+            )
+        else:
+            ax2.plot([res_lo, res_hi], [y_res, y_res], color=SIENNA, linewidth=1.25, zorder=2.5)
+            ax2.plot([res_lo, res_lo], [y_res - cap_h, y_res + cap_h], color=SIENNA, linewidth=0.95, zorder=2.5)
+            ax2.plot([res_hi, res_hi], [y_res - cap_h, y_res + cap_h], color=SIENNA, linewidth=0.95, zorder=2.5)
+            ax2.scatter(
+                res_auc, y_res, color=SIENNA, edgecolor="white", linewidth=0.45,
+                marker="s", s=24, zorder=3.5,
+            )
+
+        if cis_overlap:
+            ax2.annotate(
+                f"{exact_auc:.3f}", (exact_auc, y_exact), xytext=(0, 5.0),
+                textcoords="offset points", ha="center", va="bottom", color=TEAL, fontsize=5.9,
+            )
+            ax2.annotate(
+                f"{res_auc:.3f}", (res_auc, y_res), xytext=(0, -5.4),
+                textcoords="offset points", ha="center", va="top", color=SIENNA_DARK, fontsize=5.9,
             )
         else:
             ax2.annotate(
-                f"{exact_auc:.3f}", (exact_auc, y_exact), xytext=(5.0, 0),
-                textcoords="offset points", ha="left", va="center", color=TEAL, fontsize=6.0,
+                f"{exact_auc:.3f}", (exact_hi, y_exact), xytext=(4.2, 0),
+                textcoords="offset points", ha="left", va="center", color=TEAL, fontsize=5.9,
             )
-            ax2.annotate(
-                f"{res_auc:.3f}", (res_auc, y_res), xytext=(-5.2, 0),
-                textcoords="offset points", ha="right", va="center", color=SIENNA_DARK, fontsize=6.0,
-            )
+            if not is_fixed_res:
+                ax2.annotate(
+                    f"{res_auc:.3f}", (res_auc, y_res), xytext=(0, 5.4),
+                    textcoords="offset points", ha="center", va="bottom", color=SIENNA_DARK, fontsize=5.9,
+                )
+
+    legend_handles = [
+        Line2D(
+            [0], [0], color=TEAL, linewidth=1.25, marker="o", markersize=4.8,
+            markerfacecolor=TEAL, markeredgecolor="white", markeredgewidth=0.45,
+            label=f"Exact match ({len(exact)} rows, {exact_counts[0]} pos.)",
+        ),
+        Line2D(
+            [0], [0], color="none", marker="s", markersize=4.5,
+            markerfacecolor="white", markeredgecolor=SIENNA, markeredgewidth=1.2,
+            label="Residual lookup (0.500 by construction)",
+        ),
+        Line2D(
+            [0], [0], color=SIENNA, linewidth=1.25, marker="s", markersize=4.4,
+            markerfacecolor=SIENNA, markeredgecolor="white", markeredgewidth=0.45,
+            label=f"Residual ({len(residual)} rows, {residual_counts[0]} pos.)",
+        ),
+    ]
 
     ax2.set_yticks([2, 1, 0])
     ax2.set_yticklabels(
         ["Training-label lookup", "DeepKla web server", "DeepKla GitHub"],
         fontsize=6.5,
     )
-    ax2.set_xlim(0.415, 1.062)
-    ax2.set_ylim(-0.56, 2.52)
-    ax2.set_xticks([0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
+    ax2.set_xlim(0.365, 1.078)
+    ax2.set_ylim(-0.58, 2.50)
+    ax2.set_xticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
     ax2.tick_params(axis="x", labelsize=6.2, pad=2.5)
     ax2.tick_params(axis="y", pad=4)
-    ax2.set_xlabel("Test AUROC", fontsize=7.0, labelpad=3.5)
-    ax2.set_title("Stratified checkpoint and lookup AUROC", fontsize=7.0, loc="left", pad=15.0)
+    ax2.set_xlabel("Test AUROC (95% stratified bootstrap CI)", fontsize=7.0, labelpad=3.5)
+    ax2.set_title("Stratified checkpoint and lookup AUROC", fontsize=7.0, loc="left", pad=22.0)
     ax2.legend(
+        handles=legend_handles,
         loc="lower left",
-        bbox_to_anchor=(-0.01, 1.00),
+        bbox_to_anchor=(-0.01, 1.01),
         ncol=2,
         frameon=False,
-        fontsize=6.0,
-        handletextpad=0.3,
+        fontsize=5.65,
+        handlelength=1.45,
+        handletextpad=0.4,
         columnspacing=1.0,
+        labelspacing=0.3,
     )
     ax2.spines[["top", "right"]].set_visible(False)
-    ax2.text(-0.275, 1.155, "b", transform=ax2.transAxes, fontsize=8.0, fontweight="bold", va="bottom", ha="left")
+    ax2.text(-0.245, 1.21, "b", transform=ax2.transAxes, fontsize=8.0, fontweight="bold", va="bottom", ha="left")
 
     fig.savefig(
         out / "core_evidence_figure.png",
@@ -225,6 +301,22 @@ def draw_figure1(
     plt.close(fig)
 
 
+def _arial_advance_pt(text: str, prop: fm.FontProperties) -> float:
+    """Measure unhinted Arial horizontal advance width in PDF points (DPI-independent)."""
+    font = FT2Font(fm.findfont(prop, fallback_to_default=False))
+    font.set_size(prop.get_size_in_points(), 72.0)
+    prev_gid: int | None = None
+    total = 0.0
+    for ch in text:
+        gid = font.get_char_index(ord(ch))
+        if prev_gid is not None:
+            total += font.get_kerning(prev_gid, gid, Kerning.UNFITTED) / 64.0
+        glyph = font.load_glyph(gid, LoadFlags.NO_HINTING)
+        total += glyph.horiAdvance / 64.0
+        prev_gid = gid
+    return total
+
+
 def _draw_inline_text(
     ax: plt.Axes,
     x: float,
@@ -232,21 +324,15 @@ def _draw_inline_text(
     spans: list[tuple[str, dict[str, object]]],
     *,
     va: str = "bottom",
-    gap: float = 1.25,
 ) -> None:
-    """Render mixed regular/italic/bold Arial spans with exact renderer-measured kerning."""
-    fig = ax.figure
-    ax_w_px = ax.get_window_extent(renderer=fig.canvas.get_renderer()).width
-    renderer = fig.canvas.get_renderer()
+    """Render mixed regular/italic/bold Arial spans with exact single-space glyph advances."""
+    fig_w_in = float(ax.figure.get_figwidth())
+    ax_w_pt = fig_w_in * float(ax.get_position().width) * 72.0
     cursor_x = x
-    for i, (text, kwargs) in enumerate(spans):
-        if i > 0:
-            cursor_x += gap
+    for text, kwargs in spans:
         artist = ax.text(cursor_x, y, text, va=va, ha="left", **kwargs)
-        w_px, _, _ = renderer.get_text_width_height_descent(
-            text, artist.get_fontproperties(), ismath=False
-        )
-        cursor_x += 100.0 * w_px / ax_w_px
+        adv_pt = _arial_advance_pt(text, artist.get_fontproperties())
+        cursor_x += 100.0 * adv_pt / ax_w_pt
 
 
 def draw_graphical_toc(
@@ -279,7 +365,7 @@ def draw_graphical_toc(
     _draw_inline_text(
         ax_s, 0, 86.8,
         [
-            ("Claimed source:", {"fontsize": 6.3, "color": MUTED}),
+            ("Claimed source: ", {"fontsize": 6.3, "color": MUTED}),
             ("O. sativa", {"fontsize": 6.3, "style": "italic", "color": MUTED}),
         ],
         va="bottom",
@@ -294,7 +380,7 @@ def draw_graphical_toc(
     _draw_inline_text(
         ax_s, 0, 72.4,
         [
-            ("Matched to", {"fontsize": 6.3, "color": INK}),
+            ("Matched to ", {"fontsize": 6.3, "color": INK}),
             ("B. cinerea", {"fontsize": 6.3, "style": "italic", "color": INK}),
         ],
         va="bottom",
@@ -314,12 +400,11 @@ def draw_graphical_toc(
     _draw_inline_text(
         ax_s, 0, 55.6,
         [
-            ("Same", {"fontsize": 6.45, "fontweight": "bold", "color": INK}),
+            ("Same ", {"fontsize": 6.45, "fontweight": "bold", "color": INK}),
             ("B. cinerea", {"fontsize": 6.45, "fontweight": "bold", "style": "italic", "color": INK}),
-            ("protein (51-aa windows)", {"fontsize": 6.45, "fontweight": "bold", "color": INK}),
+            (" protein (51-aa windows)", {"fontsize": 6.45, "fontweight": "bold", "color": INK}),
         ],
         va="top",
-        gap=1.4,
     )
 
     # Vertical alignment band (exact match) and hatched overlap band (shifted residual window).
@@ -489,12 +574,23 @@ def main() -> None:
         for panel, indices in zip(panel_names, (range(len(test)), exact, residual), strict=True):
             y = [labels[i] for i in indices]
             p = [predictions[i] for i in indices]
+            auc, ci_lo, ci_hi = stratified_bootstrap_auroc_ci95(
+                y, p, n_boot=BOOTSTRAP_DRAWS, seed=BOOTSTRAP_SEED
+            )
+            is_fixed = name == "Training-label lookup" and panel == panel_names[2]
+            if is_fixed:
+                assert auc == 0.5 and ci_lo == 0.5 and ci_hi == 0.5
             table.append({
                 "method": name,
                 "subset": panel,
                 "rows": len(y),
                 "positives": sum(y),
-                "auroc": round(float(roc_auc_score(y, p)), 6),
+                "auroc": f"{auc:.6f}",
+                "auroc_ci95_low": f"{ci_lo:.6f}",
+                "auroc_ci95_high": f"{ci_hi:.6f}",
+                "bootstrap_draws": BOOTSTRAP_DRAWS,
+                "bootstrap_seed": BOOTSTRAP_SEED,
+                "interval_type": "fixed_by_construction" if is_fixed else "stratified_bootstrap_95pct",
                 "positives_detected_at_gt_0.5": sum(
                     label == 1 and score > 0.5 for label, score in zip(y, p, strict=True)
                 ),

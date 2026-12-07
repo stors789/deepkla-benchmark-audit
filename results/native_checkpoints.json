@@ -27,7 +27,50 @@
   "train_scores_csv": "deepkla_native_train_scores_both_checkpoints.csv",
   "train_scores_csv_sha256": "5c571a3563878a0af21fb8ea5c6142ed49129caab6ab09dc1aaa86365d976a85",
   "label_conflict_sensitivity": {
-    "scope": "Both records for each conflicting window are excluded in these descriptive sensitivities. Original-panel metrics remain listed under checkpoints.",
+    "scope": "Descriptive point-estimate sensitivity across the five discordant test windows (all five match experimentally supported positives in Gao et al., 2020 Table_1.XLSX, verified independently by scripts/audit_primary_site_lineage.py -> primary_site_lineage.json): (1) original released labels (under checkpoints), (2) removing only the five conflicting negative rows while retaining the Gao-supported positive rows, and (3) pair-dropping both rows for each conflicting window.",
+    "n_conflicting_windows": 5,
+    "n_conflicting_negative_rows": 5,
+    "residual_conflict_pair": {
+      "row_indices_0based": [
+        169,
+        263
+      ],
+      "labels": [
+        1,
+        0
+      ],
+      "webserver_score": 3.33330395133558e-05,
+      "webserver_score_rounded_6dec": "0.000033",
+      "github_score": 0.40243786874293613
+    },
+    "webserver_all_drop_conflicting_negatives": {
+      "n": 349,
+      "n_pos": 177,
+      "n_neg": 172,
+      "auroc": 0.9696163447641573,
+      "positives_detected_at_gt_0.5": 172
+    },
+    "webserver_overlap_drop_conflicting_negatives": {
+      "n": 251,
+      "n_pos": 170,
+      "n_neg": 81,
+      "auroc": 1.0,
+      "positives_detected_at_gt_0.5": 170
+    },
+    "webserver_absent_drop_conflicting_negatives": {
+      "n": 98,
+      "n_pos": 7,
+      "n_neg": 91,
+      "auroc": 0.6436420722135008,
+      "positives_detected_at_gt_0.5": 2
+    },
+    "webserver_all_without_conflicting_labels": {
+      "n": 344,
+      "n_pos": 172,
+      "n_neg": 172,
+      "auroc": 0.9744456462952947,
+      "positives_detected_at_gt_0.5": 168
+    },
     "webserver_overlap_without_conflicting_labels": {
       "n": 247,
       "n_pos": 166,

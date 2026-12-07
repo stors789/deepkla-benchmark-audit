@@ -333,7 +333,25 @@ def main() -> None:
     y_test = np.array([y for _, y in test_rows], dtype=np.int64)
     is_overlap = np.array([s in train_all_set for s, _ in test_rows], dtype=bool)
     conflicts = conflicting_label_rows(test_rows)
+    absent_conflict_groups = sorted(
+        sorted(indices) for seq, indices in conflicts.items() if seq not in train_all_set
+    )
+    assert len(absent_conflict_groups) == 1 and len(absent_conflict_groups[0]) == 2, (
+        f"Expected single discordant residual pair, got {absent_conflict_groups}"
+    )
+    res_pair = absent_conflict_groups[0]
+    assert tuple(res_pair) == (169, 263), f"Unexpected residual conflict row indices: {res_pair}"
+    assert [int(y_test[i]) for i in res_pair] == [1, 0], (
+        f"Unexpected residual conflict labels: {[int(y_test[i]) for i in res_pair]}"
+    )
+    assert test_rows[res_pair[0]][0] == test_rows[res_pair[1]][0]
+    conflict_neg_indices = {
+        idx for indices in conflicts.values() for idx in indices if y_test[idx] == 0
+    }
+    retain_no_conflict_neg = np.array([i not in conflict_neg_indices for i in range(len(test_rows))])
     retain = np.array([seq not in conflicts for seq, _ in test_rows])
+    drop_neg_overlap = is_overlap & retain_no_conflict_neg
+    drop_neg_absent = ~is_overlap & retain_no_conflict_neg
     clean_overlap = is_overlap & retain
     clean_absent = ~is_overlap & retain
 
@@ -342,6 +360,8 @@ def main() -> None:
 
     s_tr_ws, meta_ws = score_distinct_windows(train_rows, ws_h5)
     s_te_ws, _ = score_distinct_windows(test_rows, ws_h5)
+    assert s_te_ws[res_pair[0]] == s_te_ws[res_pair[1]]
+    assert s_te_gh[res_pair[0]] == s_te_gh[res_pair[1]]
 
     with out_csv_test.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -419,9 +439,50 @@ def main() -> None:
         "train_scores_csv_sha256": sha256_file(out_csv_train),
         "label_conflict_sensitivity": {
             "scope": (
-                "Both records for each conflicting window are excluded in these descriptive "
-                "sensitivities. Original-panel metrics remain listed under checkpoints."
+                "Descriptive point-estimate sensitivity across the five discordant test windows "
+                "(all five match experimentally supported positives in Gao et al., 2020 Table_1.XLSX, "
+                "verified independently by scripts/audit_primary_site_lineage.py -> primary_site_lineage.json): "
+                "(1) original released labels (under checkpoints), (2) removing only the five "
+                "conflicting negative rows while retaining the Gao-supported positive rows, and "
+                "(3) pair-dropping both rows for each conflicting window."
             ),
+            "n_conflicting_windows": len(conflicts),
+            "n_conflicting_negative_rows": len(conflict_neg_indices),
+            "residual_conflict_pair": {
+                "row_indices_0based": [int(i) for i in res_pair],
+                "labels": [int(y_test[i]) for i in res_pair],
+                "webserver_score": float(s_te_ws[res_pair[0]]),
+                "webserver_score_rounded_6dec": f"{s_te_ws[res_pair[0]]:.6f}",
+                "github_score": float(s_te_gh[res_pair[0]]),
+            },
+            "webserver_all_drop_conflicting_negatives": {
+                "n": int(retain_no_conflict_neg.sum()),
+                "n_pos": int(y_test[retain_no_conflict_neg].sum()),
+                "n_neg": int((y_test[retain_no_conflict_neg] == 0).sum()),
+                "auroc": float(roc_auc_score(y_test[retain_no_conflict_neg], s_te_ws[retain_no_conflict_neg])),
+                "positives_detected_at_gt_0.5": int(((s_te_ws[retain_no_conflict_neg] > 0.5) & (y_test[retain_no_conflict_neg] == 1)).sum()),
+            },
+            "webserver_overlap_drop_conflicting_negatives": {
+                "n": int(drop_neg_overlap.sum()),
+                "n_pos": int(y_test[drop_neg_overlap].sum()),
+                "n_neg": int((y_test[drop_neg_overlap] == 0).sum()),
+                "auroc": float(roc_auc_score(y_test[drop_neg_overlap], s_te_ws[drop_neg_overlap])),
+                "positives_detected_at_gt_0.5": int(((s_te_ws[drop_neg_overlap] > 0.5) & (y_test[drop_neg_overlap] == 1)).sum()),
+            },
+            "webserver_absent_drop_conflicting_negatives": {
+                "n": int(drop_neg_absent.sum()),
+                "n_pos": int(y_test[drop_neg_absent].sum()),
+                "n_neg": int((y_test[drop_neg_absent] == 0).sum()),
+                "auroc": float(roc_auc_score(y_test[drop_neg_absent], s_te_ws[drop_neg_absent])),
+                "positives_detected_at_gt_0.5": int(((s_te_ws[drop_neg_absent] > 0.5) & (y_test[drop_neg_absent] == 1)).sum()),
+            },
+            "webserver_all_without_conflicting_labels": {
+                "n": int(retain.sum()),
+                "n_pos": int(y_test[retain].sum()),
+                "n_neg": int((y_test[retain] == 0).sum()),
+                "auroc": float(roc_auc_score(y_test[retain], s_te_ws[retain])),
+                "positives_detected_at_gt_0.5": int(((s_te_ws[retain] > 0.5) & (y_test[retain] == 1)).sum()),
+            },
             "webserver_overlap_without_conflicting_labels": eval_stratum(
                 y_test[clean_overlap], s_te_ws[clean_overlap]
             ),
@@ -487,14 +548,20 @@ def main() -> None:
 
     fold_check = res["checkpoints"]["webserver_51bp_rusuan_test_h5"]["fold4_singleton_negative_check"]
     clean = res["label_conflict_sensitivity"]
+    ws_unseen = res["checkpoints"]["webserver_51bp_rusuan_test_h5"]["test_unseen_99"]
+    rp = clean["residual_conflict_pair"]
+    dn_ov = clean["webserver_overlap_drop_conflicting_negatives"]
+    dn_ab = clean["webserver_absent_drop_conflicting_negatives"]
+    pd_ov = clean["webserver_overlap_without_conflicting_labels"]
+    pd_ab = clean["webserver_absent_without_conflicting_labels"]
     md = [
         "# Native DeepKla checkpoint replay record",
         "",
         f"- Reconstructed test scores are in [{out_csv_test.name}]({out_csv_test.name}) (SHA-256 `{res['scores_csv_sha256']}`). {res['inference_scope']}",
         f"- Training scores for each original FASTA row are in [{out_csv_train.name}]({out_csv_train.name}) (SHA-256 `{res['train_scores_csv_sha256']}`).",
-        f"- Removing the five opposed-label pairs gives server-checkpoint AUROC **{clean['webserver_overlap_without_conflicting_labels']['auroc']:.4f}** on 247 overlapping rows and **{clean['webserver_absent_without_conflicting_labels']['auroc']:.4f}** on 97 exact-window-absent rows. The residual recall is **2/6**, and the residual rows still overlap training intervals on the same reference proteins.",
-        f"- The released server checkpoint gives AUROC **{test_metrics['auroc']:.6f}**. Formatting probabilities as two-decimal percentages gives AUROC **{displayed_auroc:.7f}** and average precision **{displayed_ap:.7f}**. Those values and the six threshold metrics reproduce the DeepKla row in PCBert-Kla Table 2 to four decimals. The original iMeta Figure 2 AUROC of 0.9722 remains unattributed.",
-        f"- With scikit-learn {fold_check['modern_sklearn_version']}, inferred fold 4 shares only {fold_check['validation_overlap_rows']}/{fold_check['modern_validation_rows']} validation rows with scikit-learn 0.20.4. Singleton-negative counts for both versions are recorded in [{out_json.name}]({out_json.name}). The training script overwrites the same checkpoint path each fold. A completed uninterrupted run would save the last fold, whose membership depends on the splitter version.",
+        f"- Discordant test label sensitivity (point estimates; all {clean['n_conflicting_windows']} contradictory windows match experimentally supported positives in Gao et al., 2020 `Table_1.XLSX`, verified in `primary_site_lineage.json`; residual pair `row_idx` {rp['row_indices_0based'][0]} [+]{'/'}{rp['row_indices_0based'][1]} [-] scores `{rp['webserver_score_rounded_6dec']}`): primary labels give residual AUROC **{ws_unseen['auroc']:.4f}** (`n={ws_unseen['n']}`, `{ws_unseen['confusion']['tp']}/{ws_unseen['n_pos']}` detected); removing only the {clean['n_conflicting_negative_rows']} conflicting negative rows gives overlap AUROC **{dn_ov['auroc']:.4f}** (`n={dn_ov['n']}`) and residual AUROC **{dn_ab['auroc']:.4f}** (`n={dn_ab['n']}`, `{dn_ab['positives_detected_at_gt_0.5']}/{dn_ab['n_pos']}` detected); pair-dropping both rows of each discordant window gives overlap AUROC **{pd_ov['auroc']:.4f}** (`n={pd_ov['n']}`) and residual AUROC **{pd_ab['auroc']:.4f}** (`n={pd_ab['n']}`, `{pd_ab['confusion']['tp']}/{pd_ab['n_pos']}` detected, after removing the experimentally supported missed positive at `row_idx` {rp['row_indices_0based'][0]}).",
+        f"- The released server checkpoint gives AUROC **{test_metrics['auroc']:.6f}**. Formatting probabilities as two-decimal percentages gives AUROC **{displayed_auroc:.7f}** and average precision **{displayed_ap:.7f}**. Those values and the six threshold metrics reproduce the DeepKla row in PCBert-Kla Table 2 to four decimals. The original iMeta Figure 2D AUROC of 0.9722 remains unattributed.",
+        f"- Splitter-version membership differs because of `StratifiedKFold` shuffling changes across `scikit-learn` versions: fold 4 shares only {fold_check['validation_overlap_rows']}/{fold_check['modern_validation_rows']} validation rows between `scikit-learn` {fold_check['modern_sklearn_version']} and `0.20.4` (singleton-negative counts in [{out_json.name}]({out_json.name})). Separately, fold 4 matters in the archived web-server script (`code.rar` `SEL_CNN_BiGRU_Attention.py`) because `model.save(model_save)` at `L335` (with `model_save = '51bp_rusuan_test.h5'` at `L283`) runs inside each fold and overwrites the same path, whereas the pinned GitHub script (`61d0a9e65895`) has only commented `#model.save_weights(model_save,overwrite=True)` at `L334` and no active save call; in both scripts, `model.fit` (`L332`) uses `EarlyStopping(monitor='val_loss', ...)` (`L326–L329`) as its sole callback. Neither script check establishes the historical invocation that produced either distributed `.h5` file.",
         "",
         "| Checkpoint | Stratum | n (pos/neg) | AUROC | Strat Boot 95% CI | HM SE | AUPRC | ACC | Sn/Rec | Sp | MCC |",
         "| --- | --- | :---: | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: |",

@@ -16,10 +16,11 @@ Verifies:
   4. Exact train-vs-test overlap (255/354 = 170 pos + 85 neg; 99/354 absent = 7 pos + 92 neg).
   5. Training-label lookup baseline metrics on all 354, 255 exact-match, 99 absent, and
      conflict-excluded subsets.
-  6. Replay of DeepKla's seed=113 80/20 shuffle, DeepKla's seed=7 five-fold
-     StratifiedKFold on the first 2,789 shuffled rows (both modern scikit-learn and
-     legacy scikit-learn 0.20.4 class-wise KFold), and PCBert-Kla's seed=42 five-fold
-     KFold on all 3,487 rows alongside Table 1 threshold metric reconciliation.
+  6. Replay of DeepKla's seed=113 80/20 shuffle (2,789-row pool and unused 698-row X_test
+     slice, padded and shape-printed only), DeepKla's seed=7 five-fold StratifiedKFold on
+     the first 2,789 shuffled rows (both modern scikit-learn and legacy scikit-learn 0.20.4
+     class-wise KFold), and PCBert-Kla's seed=42 five-fold KFold on all 3,487 rows
+     alongside Table 1 threshold metric reconciliation.
 """
 
 from __future__ import annotations
@@ -461,6 +462,12 @@ def main() -> None:
                 "cut_index": cut,
                 "n_train80": len(tr80_seqs),
                 "n_holdout20": len(te20_seqs),
+                "x_test_script_usage": (
+                    "In both pinned SEL_CNN_BiGRU_Attention.py copies (GitHub d9f0f5ef987c and "
+                    "web-server code.rar), the 698-row X_test slice is only padded (L308) and "
+                    "shape-printed (L310); it is not passed to model fitting or evaluation. The "
+                    "351 positive copy counts below are a partition overlap check."
+                ),
                 "holdout20_pos_total": int(n_te20_pos),
                 "holdout20_pos_copy_count_in_train80_histogram": {
                     str(k): v for k, v in sorted(te20_pos_copy_hist.items())
@@ -508,8 +515,8 @@ def main() -> None:
         f"  - Accuracy is `{report['lookup_baseline']['all_354']['acc']:.6f}` at `> 0.5` and `{report['lookup_baseline']['all_354_ties_positive']['acc']:.6f}` at `>= 0.5`. Assigning the training prior to absent windows gives AUROC `{report['lookup_baseline']['all_354_absent_train_prior']['auroc']:.6f}`. Assigning zero gives `{report['lookup_baseline']['all_354_absent_zero']['auroc']:.6f}`.",
         "",
         "## 3. Internal split replay",
-        f"- **DeepKla `seed=113` 80/20 shuffle** (`2,789` train / `698` holdout): **`{n_te20_pos_4_to_9} / {n_te20_pos}` (`100%`)** held-out positives have `4–9` exact copies in the 80% train split, and **`{n_te20_pos_6_to_9} / {n_te20_pos}` (`{100*n_te20_pos_6_to_9/n_te20_pos:.1f}%`)** have `6–9` copies (`hist={report['deepkla_internal_split_replay']['seed113_80_20_split']['holdout20_pos_copy_count_in_train80_histogram']}`).",
-        f"- **DeepKla seed-7 five-fold replay on the first 2,789 rows.** All 1,369 validation positives have exact training copies. The five folds have minimum copy counts `{[row['val_pos_min_copies_in_fold_train'] for row in deep_cv_folds]}`.",
+        f"- **DeepKla `seed=113` 80/20 shuffle overlap check** (`2,789`-row `X_train` pool / `698`-row unused `X_test` slice): in both released `SEL_CNN_BiGRU_Attention.py` copies, `X_test` is only padded (`L308`) and shape-printed (`L310`), never fitted or evaluated. As a partition overlap check, **`{n_te20_pos_4_to_9} / {n_te20_pos}` (`100%`)** positive rows in `X_test` retain `4–9` exact copies in the `2,789`-row pool, and **`{n_te20_pos_6_to_9} / {n_te20_pos}` (`{100*n_te20_pos_6_to_9/n_te20_pos:.1f}%`)** retain `6–9` copies (`hist={report['deepkla_internal_split_replay']['seed113_80_20_split']['holdout20_pos_copy_count_in_train80_histogram']}`).",
+        f"- **DeepKla seed-7 five-fold replay on the `2,789`-row `X_train` pool.** In both scripts, `model.fit` (`L332`) uses `EarlyStopping(monitor='val_loss', ...)` (`L326–L329`) as its only callback. All 1,369 validation positives retain exact training copies; the five folds have minimum copy counts `{[row['val_pos_min_copies_in_fold_train'] for row in deep_cv_folds]}`.",
         f"- **Splitter sensitivity.** The modern replay uses scikit-learn {sklearn.__version__}. The class-wise scikit-learn 0.20.4 algorithm also gives exact training copies for all 1,369 validation positives, with minimum counts `{[row['val_pos_min_copies_in_fold_train'] for row in legacy_validation]}`. [Legacy implementation](https://github.com/scikit-learn/scikit-learn/blob/0.20.4/sklearn/model_selection/_split.py#L627)",
         "- **PCBert-Kla seed-42 replay on the released `data/train.csv`.** All 1,720 validation-positive rows have exact training copies. The reported Table 1 recall and specificity imply integer counts consistent with the six threshold metrics on each fold. The notebook refers to `data/upTrain.fasta` and `scaler_model.pkl`, both absent from the pinned release tree. The historical input identity remains unverified.",
         "- The pinned feature CSVs are indexed by the released sequence CSV identifiers. The training positives use 172 distinct vectors repeated ten times each, and 255 test vectors match training vectors. Table 1 corroborates the block-ordered labels and splitter. The feature files provide separate evidence of what was released.",
