@@ -1,6 +1,6 @@
 # DeepKla Benchmark Audit
 
-Reproducibility repository for the *iMeta* Correspondence:
+Reproducibility repository for the lysine lactylation benchmark provenance and overlap audit:
 
 > **Fungal site provenance and train–test overlap in the released DeepKla benchmark**
 > Zihao Peng\* and Zhuoye Li\* (2026)
