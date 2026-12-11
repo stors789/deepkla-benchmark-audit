@@ -5,7 +5,7 @@ Reproducibility repository for the lysine lactylation benchmark provenance and o
 > **Fungal site provenance and train–test overlap in the released DeepKla benchmark**
 > Zihao Peng\* and Zhuoye Li\* (2026)
 
-This repository audits the publicly distributed sequence files, split logic, released model checkpoints, reference-proteome provenance, primary proteomics site-table lineage, and downstream propagation of the DeepKla lysine lactylation benchmark. All third-party datasets, model checkpoints, proteomics spreadsheets, and publisher documents remain untracked and are fetched transiently against exact SHA-256 digests recorded in [data/MANIFEST.sha256](data/MANIFEST.sha256).
+This repository audits the publicly distributed sequence files, split logic, released model checkpoints, reference-proteome provenance, primary proteomics site-table lineage, and downstream propagation of the DeepKla lysine lactylation benchmark, including the seeded five-fold internal/external split audit and lookup bounds for `PCBert-Kla` (*Briefings in Bioinformatics* 2025; `scripts/audit_datasets_and_splits.py` and `results/pcbertkla_external_fold_lookup.tsv`). All third-party datasets, model checkpoints, proteomics spreadsheets, and publisher documents remain untracked and are fetched transiently against exact SHA-256 digests recorded in [data/MANIFEST.sha256](data/MANIFEST.sha256).
 
 ## Pinned upstream repositories
 
